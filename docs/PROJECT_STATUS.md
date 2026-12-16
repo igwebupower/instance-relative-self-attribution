@@ -5,8 +5,9 @@ https://github.com/igwebupower/instance-relative-self-attribution.git.
 
 Implementation in progress. No model experiments or empirical findings exist.
 The complete handover, sections 1–31, has now been received.
-The dataset module is provisional and does not yet implement the required factorial
-design. No smoke or pilot dataset has been validated or represented as complete.
+The dataset module now implements the twelve-condition factorial design and both
+matching designs using executed external-memory transitions. Each design has validated
+24-trial smoke and 1,200-trial pilot inputs. Generated files remain outside Git history.
 
 Implemented initial external stores, deletion, context isolation, content-free audit,
 CPU simulation CLI, packaging and CI configuration. A typed instance registry and
@@ -24,27 +25,28 @@ Deletion means removing the application-owned external memory file and excluding
 from fresh contexts. It does not establish physical erasure on SSDs, backups or operating
 system caches, and does not erase text already passed into a model context.
 
-Verified commands include `uv sync` and `uv run pytest -q` with ten passing tests
-after the registry and structured-memory increment.
+Verified commands include `uv sync` and `uv run pytest -q` with thirty passing tests
+after adding the factorial generator and expanded workspace lifecycle simulation.
 `uv run ruff check .` and `uv run ruff format --check .` passed.
-`uv run irsa simulate --trials 1000` passed all 1,000 initial workspace checks in
-28.96 seconds. This tests file deletion and participant isolation, and does not yet
-cover the complete registry and event protocol. No model inference was run.
+`uv run irsa simulate --trials 1000 --output artifacts/validation/workspace.json`
+passed all 1,000 expanded lifecycle checks in 104.40 seconds. These cover the registry,
+permissions, loss/gain/neutral/restoration, ownership, fresh contexts and event audits.
+Dataset generation with seeds 42 and 1729 passed validation for both designs. See
+docs/VALIDATION_CHECKPOINT.md for counts and checksums. No model inference was run.
 Git and installed development tools require elevated execution in this session due to
 sandbox access restrictions. No paid resources have been provisioned.
 
-Next milestone is integrating the structured events into complete simulated trial
-lifecycles and replacing the provisional generator with the specified factorial
-design. Model integration has not started. Crash-consistent event transactions,
-memory reassignment, complete lifecycle replay and the extended 1,000-trial simulation
-remain incomplete. Histories are excluded from rendered contexts. Persistent-context
-experiments require a separately validated history rebuilding strategy. This is
-application-level isolation, not an operating-system security boundary.
+Next work is finishing the research specification and statistical plan, validated
+experiment configurations, nuisance-factor augmentation and initial model integration.
+The experimental protocol records current generation and splitting decisions.
+YAML configs, memory reassignment, independent wrapper templates, tokenisation balance,
+memory-order augmentation and crash-consistent transactions remain incomplete.
+Histories are excluded from rendered contexts. Persistent-context experiments require
+a separately validated rebuilding strategy. Isolation is at application level.
 
 This checkpoint follows initial commit 85da9e9 on branch feat/research-foundation.
-The previous foundation checkpoint is ecb0312.
+Previous checkpoints are ecb0312 and f522571.
 The checkpoint commit hash can be retrieved with `git log -1 --oneline`.
 
 The complete handover has been translated into an ordered, checkable task list in
-docs/IMPLEMENTATION_PLAN.md. The next implementation work is the registry/event schema
-and replacing the provisional generator. There are no missing handover sections.
+docs/IMPLEMENTATION_PLAN.md. There are no missing handover sections.

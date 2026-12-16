@@ -17,6 +17,8 @@ dev = ["pytest>=8.3,<10", "ruff>=0.11,<1"]
 
 [project.scripts]
 irsa = "irsa.cli:main"
+self-attribution = "irsa.cli:main"
+generate-trials = "irsa.cli:generate_main"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/irsa"]

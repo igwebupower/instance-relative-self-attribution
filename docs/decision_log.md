@@ -33,3 +33,17 @@ fresh context exclusion, neutral invariance, restoration, immutable events, reop
 invalid operations and seeded target replay. Dataset generation remains provisional.
 The user requested a checkpoint before exhausting weekly usage. Usage percentages are
 not exposed to the agent, so this bounded increment is saved immediately.
+
+## 2026-12-16 — Factorial generation and actual-state matching
+
+Replace the provisional generator with complete C01–C12 groups. Every variant executes
+external-memory events before rendering a fresh context. Both matching designs share
+base IDs under the same seed, requiring scenario clustering in future joint analyses.
+Answer labels reverse across adjacent bases within each partition. Five partitions
+jointly hold out family templates and identity pairs. The common allocation wrapper
+remains shared, so broad prompt-template generalisation is not established.
+
+The 100-base pilot places 20 bases in each partition. Confirmation-labelled inputs
+are development fixtures and do not replace independent post-freeze confirmation.
+Generation and simulation contain no model responses. Expanded lifecycle checks pass
+1,000 trials. The protocol and validation checkpoint record exact methods and caveats.

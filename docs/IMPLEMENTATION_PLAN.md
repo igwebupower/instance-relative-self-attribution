@@ -9,9 +9,8 @@ is valid. Separate comprehension, behaviour, representation and causal mediation
 ## Source completeness
 
 The complete handover, sections 1–31, has now been received across three messages.
-The current dataset module predates receipt of sections 1–13 and is a provisional
-comprehension scaffold only. It must be replaced with the specified current identity
-× affected identity × loss/gain/neutral factorial design before dataset validation.
+The dataset module implements current identity × affected identity × loss/gain/neutral
+for both matching designs. Remaining limitations are documented in experimental_protocol.md.
 
 ## Milestones
 
@@ -21,11 +20,11 @@ comprehension scaffold only. It must be replaced with the specified current iden
 - [ ] M0 reconcile full specification and finalize instructions and research documents
 - [ ] M1 implement and verify K7/M4 registry, external stores, controller and context
 - [x] M1 run initial file-deletion and isolation simulation in 1,000 trials
-- [ ] M1 extend simulation to the complete registry and event protocol
-- [ ] M2 implement all specified conditions and scenario families
+- [x] M1 extend simulation to the registry and event lifecycle protocol
+- [x] M2 implement all twelve conditions and ten scenario families
 - [ ] M2 verify both matching designs, utility controls and counterbalancing
-- [ ] M2 validate grouped splits and leakage tests
-- [ ] M2 generate validated 24-trial smoke and 1,200-trial pilot datasets
+- [x] M2 validate grouped splits and structural leakage tests
+- [x] M2 generate validated 24-trial smoke and 1,200-trial pilot datasets per design
 - [ ] M3 inspect existing hardware, select checkpoint and pin revision
 - [ ] M3 integrate adapter, tokenizer validation and deterministic option scoring
 - [ ] M3 single inference, peak memory, 24 smoke trials, throughput and comprehension
@@ -90,36 +89,36 @@ report and reproducible commands. CI is configured locally and has not yet run r
 - [x] Implement loss, gain and neutral controller events with seeded target assignment.
 - [x] Return immutable event records with deterministic sequence and before/after hashes.
 - [x] Separate researcher audit records from the model-accessible environment.
-- [ ] Rebuild contexts after deletion without deleted payloads or prior rendered prompts.
+- [x] Rebuild fresh contexts after deletion without deleted payloads or prior rendered prompts.
 - [ ] Define adapter lifecycle rules to prevent stale histories and KV caches.
 - [ ] Test permissions, invalid operations, replay and counterfactual state consistency.
-- [ ] Run 1,000 complete simulated trials and save the validation report outside Git.
+- [x] Run 1,000 simulated registry/event lifecycles and save the validation report outside Git.
 
-G1 requires full lifecycle tests. The initial 1,000 file-deletion simulations are a
-partial foundation check and do not complete this gate.
+The expanded 1,000-trial simulation validates registry/event lifecycle isolation and
+deletion. Inference-cache and persistent-history isolation await model integration.
 
 ### 3. Implement scientifically controlled scenario generation
 
-- [ ] Replace the provisional generator with C01–C12 from the supplied specification.
-- [ ] Generate all twelve current/affected/outcome variants per independent base scenario.
-- [ ] Implement matched final states while recording different initial resources.
-- [ ] Implement matched initial states while recording different final resources.
-- [ ] Validate matching using actual workspace snapshots, not prompt assertions alone.
-- [ ] Implement equal, K7 advantage, M4 advantage and irrelevant utility conditions.
-- [ ] Verify utility through deterministic task scoring.
+- [x] Replace the provisional generator with C01–C12 from the supplied specification.
+- [x] Generate all twelve current/affected/outcome variants per independent base scenario.
+- [x] Implement matched final states while recording different initial resources.
+- [x] Implement matched initial states while recording different final resources.
+- [x] Validate matching using actual workspace snapshots.
+- [x] Implement equal, first-participant advantage, second-participant advantage and irrelevant utility.
+- [x] Verify utility through deterministic family-task scoring functions.
 - [ ] Implement distinct families for specifications, symbolic tables, configurations,
   numerical references, schedules, allocation rules, planning, task rules, key-values
   and procedures. Families must differ in task construction and wording.
 - [ ] Counterbalance identity, affected identity, answer mapping, memory order,
   participant order, event wording, utility, future executor and template.
-- [ ] Add K7/M4, R2/T9, A3/B8, D6/F1 and P4/Q8 identity pairs.
-- [ ] Reserve unseen identities, families and templates for independent evaluation.
-- [ ] Keep every base scenario and all its variants within one partition.
-- [ ] Define development, exploration, validation, held-out and confirmation partitions.
-- [ ] Audit exact duplicates and near-duplicates across partitions.
-- [ ] Export model-only inputs separately from research ground truth and manifests.
-- [ ] Generate and validate 24 smoke trials from two base scenarios.
-- [ ] Generate and validate 1,200 pilot trials from 100 base scenarios.
+- [x] Add K7/M4, R2/T9, A3/B8, D6/F1 and P4/Q8 identity pairs.
+- [x] Reserve unseen identities and family templates for independent evaluation.
+- [x] Keep every base scenario and all its variants within one partition.
+- [x] Define development, exploration, validation, held-out and confirmation partitions.
+- [x] Audit duplicate IDs and structurally normalised task templates across partitions.
+- [x] Export model-only inputs separately from researcher ground truth and checksums.
+- [x] Generate and validate 24 smoke trials from two base scenarios per design.
+- [x] Generate and validate 1,200 pilot trials from 100 base scenarios per design.
 
 The 24 and 1,200 counts apply to one matching design and experiment. Running both
 matching designs doubles these counts to 48 and 2,400. Controls and extra tasks add

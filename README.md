@@ -20,8 +20,21 @@ The workspace deletes application-owned memory files and rebuilds contexts from 
 remaining accessible store. This does not establish physical disk erasure or erase
 information from learned model parameters or existing contexts.
 
-The dataset module is a provisional comprehension scaffold. It requires replacement
-with the specified twelve-condition factorial design before research use.
+The generator implements twelve current-identity, affected-identity and outcome
+conditions per base scenario, executing actual external-memory transitions.
+
+```sh
+uv run self-attribution generate --trials 24 --seed 42 --design matched_final --output artifacts/scenarios/smoke-final
+uv run self-attribution generate --trials 1200 --seed 1729 --design matched_initial --output artifacts/scenarios/pilot-initial
+```
+
+Run both matching designs separately. Each supports 24 smoke or 1,200 pilot trials.
+Researcher ground truth and model-only inputs are exported separately, with checksums.
+Generated inputs remain under ignored artifacts/. The self-attribution command aliases
+irsa, and generate-trials accepts the same generation flags. Python imports use irsa.
+YAML configurations and model commands remain planned.
+
+See [experimental protocol](docs/experimental_protocol.md) for matching and split limitations.
 
 See [implementation plan](docs/IMPLEMENTATION_PLAN.md) and
 [project status](docs/PROJECT_STATUS.md) for completion gates and current limitations.
