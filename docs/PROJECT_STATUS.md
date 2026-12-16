@@ -36,17 +36,34 @@ docs/VALIDATION_CHECKPOINT.md for counts and checksums. No model inference was r
 Git and installed development tools require elevated execution in this session due to
 sandbox access restrictions. No paid resources have been provisioned.
 
-Next work is finishing the research specification and statistical plan, validated
-experiment configurations, nuisance-factor augmentation and initial model integration.
+Research specification and an exploratory statistical plan are now documented in
+docs/research_specification.md and docs/statistical_analysis_plan.md. Strict YAML
+generation configurations cover smoke and pilot inputs for both matching designs.
+The CLI supports atomic resumable CPU mock execution, provenance-checked paired
+analysis, and reports explicitly labelled as non-empirical fixtures. Failures and retry
+history are retained. Analysis clusters complete twelve-trial groups by base scenario,
+with bootstrap intervals, sign-flip tests and Holm adjustment for two contrasts.
+These methods have synthetic fixture tests, not empirical model validation.
+
+The local CLI workflow generated 24 matched-final smoke inputs, completed and resumed
+24 mock responses without failures, analysed two complete bases and rendered
+artifacts/runs/mock-resume-checkpoint/report.md. No model inference was run.
+See docs/reproducibility.md and docs/VALIDATION_CHECKPOINT.md for commands and provenance.
+
+Next work is nuisance-factor augmentation, fuller experiment configurations and initial
+model integration on existing hardware.
 The experimental protocol records current generation and splitting decisions.
-YAML configs, memory reassignment, independent wrapper templates, tokenisation balance,
+Model/run YAML configs, memory reassignment, independent wrapper templates, tokenisation balance,
 memory-order augmentation and crash-consistent transactions remain incomplete.
 Histories are excluded from rendered contexts. Persistent-context experiments require
 a separately validated rebuilding strategy. Isolation is at application level.
 
-This checkpoint follows initial commit 85da9e9 on branch feat/research-foundation.
-Previous checkpoints are ecb0312 and f522571.
+This checkpoint follows 77d3286 on branch feat/research-foundation.
+Previous checkpoints are ecb0312 and f522571, following initial commit 85da9e9.
 The checkpoint commit hash can be retrieved with `git log -1 --oneline`.
 
 The complete handover has been translated into an ordered, checkable task list in
 docs/IMPLEMENTATION_PLAN.md. There are no missing handover sections.
+
+Current checkpoint verification: `uv run pytest -q` passed 57 tests in 7.06 seconds;
+`uv run ruff check .` and `uv run ruff format --check .` passed (30 Python files).

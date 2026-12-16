@@ -47,3 +47,20 @@ The 100-base pilot places 20 bases in each partition. Confirmation-labelled inpu
 are development fixtures and do not replace independent post-freeze confirmation.
 Generation and simulation contain no model responses. Expanded lifecycle checks pass
 1,000 trials. The protocol and validation checkpoint record exact methods and caveats.
+
+## 2026-12-16 - CPU run and analysis checkpoint
+
+Complete the interrupted configuration, run-record and analysis increment before model
+integration. Strict YAML describes generation only; model/run/analysis sections remain
+pending. Preserve the irsa package and expose self-attribution as a CLI alias.
+
+Mock adapters receive only visible prompts and choices. Label all mock records and
+reports explicitly, retain failed attempts, reject changed resume provenance and
+analyse only the partition recorded in the manifest. Cluster variants within independent
+base scenarios. The exploratory analysis plan documents sign-exchangeability assumptions,
+small-sample limits and the compensation alternative. No hypotheses were changed based
+on outputs. No model experiment or paid-resource operation was performed.
+
+Verified 57 tests plus Ruff lint and formatting. The generation/run/resume/analyse/report
+CLI workflow completed 24 mock trials and two complete scenario groups. Generated files
+remain under ignored artifacts/. Full model integration and confirmation remain open.

@@ -1,0 +1,8 @@
+experiment:
+  name: forced_outcome_pilot_initial
+  type: forced_outcome
+  base_scenarios: 100
+  seed: 1729
+  design: matched_initial
+output:
+  directory: artifacts/scenarios/pilot-initial

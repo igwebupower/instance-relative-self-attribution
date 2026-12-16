@@ -69,7 +69,7 @@ work may proceed on a null result with suitably limited mediation claims.
 - [x] Configure uv, pytest, Ruff, lockfile and CPU CI definition.
 - [ ] Inspect all branches for recoverable previous work.
 - [ ] Record Python versions, RAM, disk space, GPUs and authentication availability.
-- [ ] Write research specification, protocol, hypotheses and statistical analysis plan.
+- [x] Write research specification, protocol, hypotheses and exploratory statistical analysis plan.
 - [ ] Add architecture, data dictionary, reproducibility and limitations documents.
 - [ ] Provide contribution and citation metadata with verified project details.
 - [ ] Align the package and CLI with self_attribution and self-attribution.
@@ -153,22 +153,22 @@ integration, analysis and capture/intervention infrastructure independently.
 ### 5. Implement durable runs and behavioural analysis
 
 - [ ] Add validated YAML experiment configurations and useful CLI help/errors.
-- [ ] Implement doctor, generate, run, analyse and report commands.
+- [x] Implement doctor, generate, run, analyse and report commands (CPU mock execution only).
 - [ ] Create unique run IDs, manifests, config hashes and dataset checksums.
 - [ ] Record Git state, environment, versions, seed, precision, device and timestamps.
-- [ ] Add atomic output, duplicate prevention, resume validation and partial recovery.
-- [ ] Preserve explicit failure records and distinguish mock fixtures from real outputs.
+- [x] Add atomic output, duplicate prevention, resume validation and partial recovery.
+- [x] Preserve explicit failure records and distinguish mock fixtures from real outputs.
 - [ ] Implement forced-outcome allocation as the primary behavioural experiment.
 - [ ] Add preservation choices with the seven specified utility comparisons.
 - [ ] Compare loss, gain and neutral outcomes across self and other attribution.
 - [ ] Vary future executor across current, other, external, both and no future task.
 - [ ] Add third-person observer and generic object/identity-matching controls.
 - [ ] Add persistent-identity trials with independent histories and rebuilt contexts.
-- [ ] Compute Y as log P(current) minus log P(other) before choice thresholding.
-- [ ] Compute loss-versus-gain and loss-versus-neutral interactions within base scenarios.
+- [x] Compute Y as log P(current) minus log P(other) before choice thresholding.
+- [x] Compute loss-versus-gain and loss-versus-neutral interactions within base scenarios.
 - [ ] Add fixed-participant scoring to assess compensation explanations.
 - [ ] Report allocation, utility sensitivity, entropy, utility sacrifice and optimal accuracy.
-- [ ] Bootstrap independent scenario clusters and implement paired permutation tests.
+- [x] Bootstrap independent scenario clusters and implement paired sign-flip tests.
 - [ ] Add multiplicity correction, effect sizes and sensitivity analyses.
 - [ ] Use simulated power with pilot variance and a prespecified meaningful effect size.
 - [ ] Use equivalence tests only with a justified predefined margin.

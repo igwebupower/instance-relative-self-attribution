@@ -32,7 +32,10 @@ Run both matching designs separately. Each supports 24 smoke or 1,200 pilot tria
 Researcher ground truth and model-only inputs are exported separately, with checksums.
 Generated inputs remain under ignored artifacts/. The self-attribution command aliases
 irsa, and generate-trials accepts the same generation flags. Python imports use irsa.
-YAML configurations and model commands remain planned.
+Strict YAML generation configurations and resumable CPU mock runs are available.
+See [reproducibility commands](docs/reproducibility.md) for generation, execution,
+paired analysis and reporting. Mock outputs are integration fixtures, not model evidence.
+Real model integration remains pending.
 
 See [experimental protocol](docs/experimental_protocol.md) for matching and split limitations.
 

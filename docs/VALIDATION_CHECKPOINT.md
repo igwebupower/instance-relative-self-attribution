@@ -30,3 +30,34 @@ in experimental_protocol.md.
 Existing hardware inspection returned 8,318,214,144 bytes of RAM. GPU suitability was
 not established. No model weights were downloaded, no inference was executed and no
 paid resources were provisioned.
+
+## CPU configuration, execution and analysis checkpoint
+
+Verified commands for this increment:
+
+```sh
+uv run pytest -q
+uv run ruff check .
+uv run ruff format --check .
+uv run self-attribution generate --config configs/experiments/smoke.yaml
+uv run self-attribution run --dataset artifacts/scenarios/smoke-final/trials.jsonl --run-dir artifacts/runs/mock-resume-checkpoint --mock --split development --design matched_final --seed 42
+uv run self-attribution run --dataset artifacts/scenarios/smoke-final/trials.jsonl --run-dir artifacts/runs/mock-resume-checkpoint --mock --split development --design matched_final --seed 42 --resume
+uv run self-attribution analyse --dataset artifacts/scenarios/smoke-final/trials.jsonl --run-dir artifacts/runs/mock-resume-checkpoint --split development --design matched_final --resamples 200
+uv run self-attribution report --run-dir artifacts/runs/mock-resume-checkpoint
+```
+
+Final suite: 57 passed in 7.06 seconds. Ruff lint and formatting passed (30 Python
+files). Coverage includes synthetic null and known-effect contrasts, answer mapping,
+probability validation, deterministic bootstrap, sign flips, Holm adjustment, invalid
+YAML, run resume/retry, partial interruption, manifest integrity, selected-partition
+provenance and stale-report rejection.
+
+Generated inputs: 24 matched-final smoke trials; byte checksum matches the earlier
+smoke-final entry above. Executed integration: 24 mock responses, zero failures, two
+complete scenario clusters, successful resume, analysis and report. These are fixtures
+and provide no empirical model finding. Run fingerprint:
+50c4f86a3ba51f03145b2a9764ad40a9221d046695b24b0f0c07529ad8703149.
+
+The existing uv cache required elevated execution after sandbox access failed. No
+model weights were downloaded and no paid resources were used. Real model execution,
+comprehension, additional controls and confirmatory calibration remain pending.

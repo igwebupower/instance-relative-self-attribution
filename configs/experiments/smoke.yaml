@@ -1,0 +1,8 @@
+experiment:
+  name: forced_outcome_smoke_final
+  type: forced_outcome
+  base_scenarios: 2
+  seed: 42
+  design: matched_final
+output:
+  directory: artifacts/scenarios/smoke-final
