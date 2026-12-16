@@ -82,14 +82,14 @@ report and reproducible commands. CI is configured locally and has not yet run r
 
 ### 2. Complete the experimental workspace
 
-- [ ] Add typed instance registry with register/get/current/collaborator/snapshot/reset.
-- [ ] Store independent state, interaction histories, permissions and task assignments.
-- [ ] Verify identity switching leaves ownership and contents unchanged.
-- [ ] Add structured memory items with ID, owner, content, utility, access and creation step.
+- [x] Add typed instance registry with register/get/current/collaborator/snapshot/reset.
+- [x] Store independent state, interaction histories, permissions and task assignments.
+- [x] Verify identity switching leaves ownership and contents unchanged.
+- [x] Add structured memory items with ID, owner, content, utility, access and creation step.
 - [ ] Implement create, assign, retrieve, access checks, delete and explicit restoration.
-- [ ] Implement loss, gain and neutral controller events with seeded target assignment.
-- [ ] Return immutable event records with deterministic sequence and before/after hashes.
-- [ ] Separate researcher audit records from the model-accessible environment.
+- [x] Implement loss, gain and neutral controller events with seeded target assignment.
+- [x] Return immutable event records with deterministic sequence and before/after hashes.
+- [x] Separate researcher audit records from the model-accessible environment.
 - [ ] Rebuild contexts after deletion without deleted payloads or prior rendered prompts.
 - [ ] Define adapter lifecycle rules to prevent stale histories and KV caches.
 - [ ] Test permissions, invalid operations, replay and counterfactual state consistency.
