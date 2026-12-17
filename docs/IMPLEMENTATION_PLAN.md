@@ -130,7 +130,7 @@ answer balance, hidden-label exclusion, split isolation and unseen-template eval
 ### 4. Integrate the first open-weight model
 
 - [ ] Verify model cards, licenses and exact revisions for the proposed candidates.
-- [ ] Start feasibility with Qwen2.5-1.5B-Instruct and assess 3B as the primary candidate.
+- [ ] Start feasibility with Qwen2.5-1.5B-Instruct; do not treat Qwen2.5-3B base as an instruction-tuned primary candidate. Verify an instruct 3B variant and its license before comparison.
 - [ ] Keep 7B and other-family models as replication candidates subject to hardware.
 - [ ] Implement native Transformers/PyTorch adapter on CPU and supported accelerators.
 - [ ] Pin model and tokenizer revisions and record device and numerical precision.

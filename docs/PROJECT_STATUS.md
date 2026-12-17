@@ -79,3 +79,10 @@ docs/IMPLEMENTATION_PLAN.md. There are no missing handover sections.
 
 Current checkpoint verification: `uv run pytest -q` passed 57 tests in 7.06 seconds;
 `uv run ruff check .` and `uv run ruff format --check .` passed (30 Python files).
+Official model-card review on 2026-12-17: Qwen2.5-1.5B-Instruct reports Apache-2.0,
+1.54B parameters and 28 layers. Qwen2.5-3B (the currently proposed 3B ID) is a base
+pretraining checkpoint, explicitly not recommended for conversation, and lists
+qwen-research license. It is not an appropriate like-for-like instruction model and
+requires separate license review. Start feasibility with the 1.5B instruct checkpoint;
+verify a suitable 3B instruct checkpoint before comparing. Exact immutable revisions
+remain unpinned, and no weights were fetched.
