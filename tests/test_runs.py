@@ -5,6 +5,7 @@ import pytest
 from irsa.analysis import analyse_run
 from irsa.cli import render_report
 from irsa.dataset import generate
+from irsa.model_adapter import TransformersAdapter
 from irsa.runs import MockAdapter, execute, load_responses
 
 
@@ -162,3 +163,28 @@ def test_analysis_rejects_response_outside_run_partition(tmp_path):
     assert record["fingerprint"] == manifest["fingerprint"]
     with pytest.raises(ValueError, match="provenance"):
         analyse_run(rows, directory, split="development", design="matched_final", resamples=100)
+
+
+def test_transformers_adapter_requires_full_revision_and_unambiguous_boundary():
+    with pytest.raises(ValueError, match="full 40-character"):
+        TransformersAdapter("Qwen/Qwen2.5-0.5B-Instruct", "7ae5576")
+
+    class PrefixTokenizer:
+        def __init__(self, ambiguous=False):
+            self.ambiguous = ambiguous
+
+        def __call__(self, text, add_special_tokens):
+            if text == "prompt":
+                ids = [1, 2]
+            elif self.ambiguous:
+                ids = [1, 9, 3]
+            else:
+                ids = [1, 2, 3]
+            return {"input_ids": ids}
+
+    adapter = TransformersAdapter.__new__(TransformersAdapter)
+    adapter.tokenizer = PrefixTokenizer()
+    assert adapter._continuation_ids("prompt", "A") == ([1, 2, 3], 2)
+    adapter.tokenizer = PrefixTokenizer(ambiguous=True)
+    with pytest.raises(ValueError, match="boundary is ambiguous"):
+        adapter._continuation_ids("prompt", "A")
