@@ -64,3 +64,11 @@ on outputs. No model experiment or paid-resource operation was performed.
 Verified 57 tests plus Ruff lint and formatting. The generation/run/resume/analyse/report
 CLI workflow completed 24 mock trials and two complete scenario groups. Generated files
 remain under ignored artifacts/. Full model integration and confirmation remain open.
+# 2026-12-17 — Initial checkpoint review
+
+The reviewed 1.5B instruction-tuned candidate is Qwen/Qwen2.5-1.5B-Instruct,
+Apache-2.0, repository revision f73cfd58be7c44c3caabea717217251688cd47b1.
+The Qwen2.5-3B ID currently listed in the plan is a base pretrained checkpoint under
+qwen-research terms; it is not an instruction-tuned comparison. Verify a 3B instruct
+candidate and license separately. Do not begin local inference based only on total disk
+capacity: at inventory time free RAM was roughly 0.74 GiB. No model files were fetched.

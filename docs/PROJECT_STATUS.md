@@ -86,3 +86,8 @@ qwen-research license. It is not an appropriate like-for-like instruction model 
 requires separate license review. Start feasibility with the 1.5B instruct checkpoint;
 verify a suitable 3B instruct checkpoint before comparing. Exact immutable revisions
 remain unpinned, and no weights were fetched.
+The official Hugging Face commit history identifies f73cfd58be7c44c3caabea717217251688cd47b1
+as the reviewed 1.5B Instruct repository revision. The model files total about 3.1 GB
+on the repository page. This fits current free disk space, but current free RAM was only
+about 0.74 GiB at the inventory snapshot, so do not attempt inference until memory
+availability is reassessed and an appropriate CPU dtype/quantization strategy is chosen.
