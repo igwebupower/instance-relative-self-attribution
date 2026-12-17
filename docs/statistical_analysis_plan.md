@@ -24,6 +24,12 @@ allocation to affected identity, fixed-participant scores, utility sacrifice, op
 choice accuracy when applicable, choice entropy, option order and value sensitivity.
 Observer and generic-matching contrasts are necessary to assess compensation and
 ordinary reference tracking explanations. These secondary controls await implementation.
+The current exploratory report stratifies the primary loss-versus-gain contrast by
+the four generated utility conditions. This is descriptive only: utility condition is
+assigned between base scenarios, and small cells cannot establish utility moderation.
+It does not yet calculate fixed-participant scores, task success, utility sacrifice,
+or optimal-choice accuracy. Those require separate model comprehension and task-answer
+measurements before they can be interpreted.
 
 OptionScores retains raw A/B answer-string probabilities and their residual mass.
 Normalisation over A/B gives conditional choice probabilities and entropy in nats.
@@ -56,6 +62,14 @@ Apply Holm adjustment jointly to the two reported interaction p values. This sma
 family does not cover later comparisons across layers, positions, models or experiments.
 Define those families before confirmation. Report estimates and intervals with p values,
 and interpret effect magnitude independently of a threshold crossing.
+
+The exploratory implementation also reports scenario-level standard deviation,
+Cohen's dz (mean divided by scenario standard deviation), and leave-one-base-out
+means when at least three complete bases are available. Cohen's dz is descriptive;
+it is unstable with few bases and is not a replacement for the raw effect and interval.
+Leave-one-out values show sensitivity to individual bases but do not correct selection
+bias or establish generalisation. Zero-variance effects report dz as zero with an
+explicit zero-variance flag.
 
 ## Missing data and provenance
 

@@ -4,7 +4,14 @@ import pytest
 
 from irsa.analysis import analyse
 from irsa.dataset import generate
-from irsa.statistics import OptionScores, bootstrap_mean, holm_adjust, sign_flip_test
+from irsa.statistics import (
+    OptionScores,
+    bootstrap_mean,
+    effect_summary,
+    holm_adjust,
+    leave_one_out_means,
+    sign_flip_test,
+)
 
 
 @pytest.fixture(scope="module")
@@ -38,6 +45,7 @@ def test_balanced_synthetic_contrast_is_zero(rows):
     assert report["estimates"]["loss_gain"]["mean"] == 0
     assert report["estimates"]["loss_gain"]["p_sign_flip"] == 1
     assert report["empirical_model_results"] is False
+    assert report["utility_condition_sensitivity"]["equal"]["mean_loss_gain"] == 0
 
 
 def test_known_synthetic_contrast_is_recovered(rows):
@@ -100,3 +108,12 @@ def test_bootstrap_sign_flip_and_holm():
     assert bootstrap_mean([1, 2, 3], seed=42, resamples=100) == bootstrap_mean(
         [1, 2, 3], seed=42, resamples=100
     )
+
+
+def test_effect_size_and_leave_one_scenario_out_sensitivity():
+    summary = effect_summary([1, 2, 3])
+    assert summary["scenario_sd"] == pytest.approx(1)
+    assert summary["cohens_dz"] == pytest.approx(2)
+    assert [item["mean"] for item in leave_one_out_means([1, 2, 3])] == [2.5, 2, 1.5]
+    assert effect_summary([2, 2])["zero_variance"] == 1
+    assert leave_one_out_means([1, 2]) == []

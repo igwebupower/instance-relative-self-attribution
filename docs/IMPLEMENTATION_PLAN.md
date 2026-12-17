@@ -169,7 +169,7 @@ integration, analysis and capture/intervention infrastructure independently.
 - [ ] Add fixed-participant scoring to assess compensation explanations.
 - [ ] Report allocation, utility sensitivity, entropy, utility sacrifice and optimal accuracy.
 - [x] Bootstrap independent scenario clusters and implement paired sign-flip tests.
-- [ ] Add multiplicity correction, effect sizes and sensitivity analyses.
+- [x] Add Holm correction, descriptive paired effect sizes and leave-one-scenario-out sensitivity.
 - [ ] Use simulated power with pilot variance and a prespecified meaningful effect size.
 - [ ] Use equivalence tests only with a justified predefined margin.
 - [ ] Separate exploratory and confirmatory analyses and report missingness and exclusions.

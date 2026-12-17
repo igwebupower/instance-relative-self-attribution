@@ -44,6 +44,10 @@ analysis, and reports explicitly labelled as non-empirical fixtures. Failures an
 history are retained. Analysis clusters complete twelve-trial groups by base scenario,
 with bootstrap intervals, sign-flip tests and Holm adjustment for two contrasts.
 These methods have synthetic fixture tests, not empirical model validation.
+The analysis now also reports descriptive Cohen's dz and leave-one-base-out means;
+these summaries do not replace raw effects or uncertainty intervals.
+It now breaks out the primary interaction by generated utility condition. Fixed-participant
+scores and task utility outcomes remain unimplemented because no task-answer data exists.
 
 The local CLI workflow generated 24 matched-final smoke inputs, completed and resumed
 24 mock responses without failures, analysed two complete bases and rendered

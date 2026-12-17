@@ -82,6 +82,29 @@ def bootstrap_mean(
     }
 
 
+def effect_summary(values: Sequence[float]) -> dict[str, float | int]:
+    """Summarise paired scenario effects; Cohen's dz is descriptive, not a test."""
+    samples = finite_values(values)
+    mean = statistics.fmean(samples)
+    standard_deviation = statistics.stdev(samples)
+    return {
+        "scenario_sd": standard_deviation,
+        "cohens_dz": mean / standard_deviation if standard_deviation else 0.0,
+        "zero_variance": int(standard_deviation == 0),
+    }
+
+
+def leave_one_out_means(values: Sequence[float]) -> list[dict[str, float | int]]:
+    """Return each independent scenario's influence on the unstandardised mean."""
+    samples = finite_values(values)
+    if len(samples) < 3:
+        return []
+    return [
+        {"omitted_index": index, "mean": statistics.fmean(samples[:index] + samples[index + 1 :])}
+        for index in range(len(samples))
+    ]
+
+
 def sign_flip_test(values: Sequence[float], seed: int = 1729, permutations: int = 10000) -> float:
     samples = finite_values(values)
     if type(permutations) is not int or permutations < 1:

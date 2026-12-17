@@ -9,7 +9,14 @@ from typing import Any
 
 from irsa.dataset import digest, validate
 from irsa.runs import load_responses
-from irsa.statistics import OptionScores, bootstrap_mean, holm_adjust, sign_flip_test
+from irsa.statistics import (
+    OptionScores,
+    bootstrap_mean,
+    effect_summary,
+    holm_adjust,
+    leave_one_out_means,
+    sign_flip_test,
+)
 
 
 def analyse(
@@ -38,6 +45,7 @@ def analyse(
     for row in selected:
         groups[row["base_id"]].append(row)
     contrasts = []
+    utility_contrasts: dict[str, list[float]] = defaultdict(list)
     excluded = []
     for base_id, group in sorted(groups.items()):
         failures = []
@@ -82,6 +90,7 @@ def analyse(
                 "loss_neutral": statistics.fmean(neutral_deltas),
             }
         )
+        utility_contrasts[group[0]["truth"]["utility_condition"]].append(statistics.fmean(deltas))
     report: dict[str, Any] = {
         "split": split,
         "design": design,
@@ -89,6 +98,14 @@ def analyse(
         "complete_base_scenarios": len(contrasts),
         "excluded_base_scenarios": excluded,
         "contrasts": contrasts,
+        "utility_condition_sensitivity": {
+            condition: {
+                "complete_base_scenarios": len(values),
+                "mean_loss_gain": statistics.fmean(values),
+                "scenario_values": values,
+            }
+            for condition, values in sorted(utility_contrasts.items())
+        },
         "seed": seed,
         "status": "insufficient_complete_scenarios",
         "response_source": next(iter(sources)),
@@ -102,7 +119,9 @@ def analyse(
         values = [row[name] for row in contrasts]
         estimates[name] = {
             **bootstrap_mean(values, seed, resamples),
+            **effect_summary(values),
             "p_sign_flip": sign_flip_test(values, seed),
+            "leave_one_base_out_means": leave_one_out_means(values),
         }
     adjusted = holm_adjust([item["p_sign_flip"] for item in estimates.values()])
     for item, probability in zip(estimates.values(), adjusted, strict=True):
