@@ -54,6 +54,14 @@ The local CLI workflow generated 24 matched-final smoke inputs, completed and re
 artifacts/runs/mock-resume-checkpoint/report.md. No model inference was run.
 See docs/reproducibility.md and docs/VALIDATION_CHECKPOINT.md for commands and provenance.
 
+Hardware inventory on 2026-12-17: Windows 11 Home, Python 3.13.5, Intel Core i5-13500H
+(12 cores, 16 logical processors), 8,123,256 KiB visible RAM (about 7.75 GiB), and
+779,724 KiB free RAM at inspection. C: had 509,722,226,688 bytes total and
+68,298,298,880 bytes free (about 64 GiB). Graphics: Intel Iris Xe, reported 2 GiB
+adapter memory; NVIDIA tooling was absent. This is a point-in-time snapshot. The
+limited available RAM and integrated graphics make checkpoint selection and runtime
+measurement essential; no model feasibility run has yet been attempted.
+
 Next work is nuisance-factor augmentation, fuller experiment configurations and initial
 model integration on existing hardware.
 The experimental protocol records current generation and splitting decisions.

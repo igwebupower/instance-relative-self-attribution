@@ -68,7 +68,7 @@ work may proceed on a null result with suitably limited mediation claims.
 - [x] Preserve LICENSE and add persistent AGENTS.md instructions.
 - [x] Configure uv, pytest, Ruff, lockfile and CPU CI definition.
 - [ ] Inspect all branches for recoverable previous work.
-- [ ] Record Python versions, RAM, disk space, GPUs and authentication availability.
+- [x] Record Python version, RAM, disk space and available graphics hardware; authentication availability remains unverified.
 - [x] Write research specification, protocol, hypotheses and exploratory statistical analysis plan.
 - [ ] Add architecture, data dictionary, reproducibility and limitations documents.
 - [ ] Provide contribution and citation metadata with verified project details.
