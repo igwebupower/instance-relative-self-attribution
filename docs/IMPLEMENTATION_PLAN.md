@@ -144,7 +144,7 @@ answer balance, hidden-label exclusion, split isolation and unseen-template eval
 - [ ] Record raw option scores, valid-choice mass, outside mass, entropy and current/other mapping.
 - [x] Disable dropout and sampling for primary inference.
 - [ ] Run one inference and measure peak memory before larger runs.
-- [ ] Run 24 smoke decisions and measure throughput.
+- [ ] Run 24 smoke decisions and measure throughput (24 decisions scored on a Colab T4 on 2026-12-20; throughput not yet measured because the run was resumed).
 - [ ] Estimate pilot and full runtime, selected activation storage and intervention multipliers.
 - [ ] Implement independent comprehension branches for identity, collaborator, ownership,
   affected identity, outcome, access, deletion, future executor and optimal decisions.
@@ -213,7 +213,7 @@ G5 requires evidence beyond probe accuracy and a frozen candidate-selection proc
 - [ ] Implement intervene CLI and tests for no-op integrity and restored hooks.
 - [x] Verify original Jacobian Lens/J-Space publication, repository, license and revisions.
   Repository, commit and license verified (docs/jacobian_lens.md); paper not yet read in full.
-- [x] Separate jlens environment, export step and token-aligned bridge (fit/apply not yet completed).
+- [x] Separate jlens environment, export step and token-aligned bridge (pipeline-check fit/apply executed on a Colab T4, 2026-12-20).
 - [ ] Establish architecture support, available lenses and training requirements.
 - [ ] Reproduce an original example before experimental integration.
 - [ ] Evaluate candidate coefficients for selectivity, generalisation, sparsity and stability.

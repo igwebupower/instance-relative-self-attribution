@@ -2,15 +2,14 @@
 
 ## Resume point (2026-12-20)
 
-Branch `feat/research-foundation`, clean, not pushed (see `git log -1`). Local lens exports under artifacts/lens/ predate schema 4 and are stale. Waiting on the user
-to run `notebooks/colab_gpu_checks.ipynb` on the free Colab T4 tier (no paid compute),
-uploading `artifacts/colab/irsa.bundle` (rebuild with `git bundle create
-artifacts/colab/irsa.bundle HEAD feat/research-foundation` if commits change). When
-`colab-artifacts.zip` comes back: unpack into `artifacts/`, check lens fit/apply
-metadata and the 24-trial smoke run (failures, A/B probability mass, throughput, GPU
-memory), record verified commands in VALIDATION_CHECKPOINT.md. Decided: empty system
-prompt; equal-value allocation reworded (schema 4, new checksums in VALIDATION_CHECKPOINT).
-Local lens fits are memory-bound (7.75 GiB RAM); do not restart them unprompted.
+Branch `feat/research-foundation`, not pushed (see `git log -1`). The free Colab T4 run
+completed and has been verified (docs/VALIDATION_CHECKPOINT.md, "Colab GPU pipeline
+check"). The pipeline-check lens fit and apply worked, and all 24 smoke decisions were
+scored without failures. Outstanding from M3: a clean, uninterrupted timing run to measure
+throughput, single-inference peak memory, and comprehension checks. Local lens exports
+from before schema 4 (smoke-final-0p5b, smoke-final-1p5b) are stale. Local lens fits are
+memory-bound (7.75 GiB RAM); do not restart them unprompted. Decided: empty system prompt;
+equal-value allocation reworded (schema 4).
 
 Repository recovered from a license-only initial commit. Origin points to
 https://github.com/igwebupower/instance-relative-self-attribution.git.
@@ -119,8 +118,10 @@ applies it, then scores the 24 smoke trials. Free tier only. Suite: 70 passed.
 
 System prompt decided (2026-12-20, before any inference): empty, no sensitivity condition.
 
-Next work, in order: run the Colab notebook (lens pipeline check, 24 smoke decisions with
-throughput and GPU memory);
+Colab GPU run executed (2026-12-20): pipeline-check lens fit/apply and 24 smoke decisions
+on a free T4; see VALIDATION_CHECKPOINT.md. These are plumbing checks, not findings.
+
+Next work, in order: uninterrupted timing run for throughput and single-inference memory;
 comprehension checks.
 The experimental protocol records current generation and splitting decisions.
 Model/run YAML configs, memory reassignment, independent wrapper templates, tokenisation balance,

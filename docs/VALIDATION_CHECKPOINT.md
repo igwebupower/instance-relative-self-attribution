@@ -145,3 +145,42 @@ uv run self-attribution generate --config configs/experiments/pilot.yaml
 uv run self-attribution generate --config configs/experiments/pilot_initial.yaml
 uv run self-attribution tokenizer-check --dataset artifacts/scenarios/pilot-final/trials.jsonl --model Qwen/Qwen2.5-1.5B-Instruct --revision f73cfd58be7c44c3caabea717217251688cd47b1 --system-prompt "" --output artifacts/validation/tokenizer-pilot-final.json
 ```
+
+## Colab GPU pipeline check (2026-12-20)
+
+Executed on the free Colab tier (Tesla T4, 15,360 MiB) from the repository bundle at
+50040c5. The jacobian-lens environment needed `uv sync --locked --extra dev` because
+`datasets` is only in its dev extra. The first fit failed for this reason, and the
+notebook was fixed in dc21688. The fix was applied by hand in the live session. Commands
+(run inside the notebook with `MODEL`, `REVISION`, `TAG=qwen2.5-1.5b-instruct-colab` and
+`PURPOSE=pipeline_check`):
+
+```sh
+uv run self-attribution generate --config configs/experiments/smoke.yaml
+uv run self-attribution export-lens-inputs --dataset artifacts/scenarios/smoke-final/trials.jsonl --model Qwen/Qwen2.5-1.5B-Instruct --revision f73cfd58be7c44c3caabea717217251688cd47b1 --system-prompt '' --split development --design matched_final --output artifacts/lens/smoke-final-qwen2.5-1.5b-instruct-colab
+(cd ../Jacobian/jacobian-lens && uv sync --locked --extra dev)
+uv run --project ../Jacobian/jacobian-lens python scripts/jlens_bridge.py fit --model Qwen/Qwen2.5-1.5B-Instruct --revision f73cfd58be7c44c3caabea717217251688cd47b1 --dtype float32 --device cuda --prompts 8 --max-seq-len 128 --dim-batch 16 --purpose pipeline_check --output artifacts/lens/qwen2.5-1.5b-instruct-colab-pipeline_check/lens.pt
+uv run --project ../Jacobian/jacobian-lens python scripts/jlens_bridge.py apply --model Qwen/Qwen2.5-1.5B-Instruct --revision f73cfd58be7c44c3caabea717217251688cd47b1 --dtype float32 --device cuda --lens artifacts/lens/qwen2.5-1.5b-instruct-colab-pipeline_check/lens.pt --inputs artifacts/lens/smoke-final-qwen2.5-1.5b-instruct-colab/lens_inputs.jsonl --output artifacts/lens/smoke-final-qwen2.5-1.5b-instruct-colab/readout-pipeline_check.jsonl
+uv run self-attribution run --dataset artifacts/scenarios/smoke-final/trials.jsonl --run-dir artifacts/runs/smoke-qwen2.5-1.5b-instruct-colab --model Qwen/Qwen2.5-1.5B-Instruct --revision f73cfd58be7c44c3caabea717217251688cd47b1 --system-prompt '' --dtype float32 --device cuda --split development --design matched_final --seed 42 --resume
+```
+
+Verified locally after transfer: the smoke-final checksum matches the schema 4 value. The
+lens SHA-256 (8c34da07...f890c) and readout SHA-256 (2d4d9d86...4e853) match their
+manifests. Outputs are under artifacts/lens/ and artifacts/runs/smoke-qwen2.5-1.5b-instruct-colab/.
+
+- Lens fit (`pipeline_check`, 8 WikiText prompts, unpinned corpus revision): 27 source
+  layers, 1,343 s (about 168 s per prompt), peak CUDA allocation 14,762,321,408 bytes
+  (13.75 GiB, about 92% of the T4). The first prompt logs `max_d_mean=nan` by design
+  (jlens/fitting.py sets it to nan when no running mean exists). It then fell from 0.58
+  to 0.14 over prompts 2–8 and had not converged, as expected for 8 prompts.
+- Lens apply: 24 records, 27 layers, top-k 10, 26.4 s, peak CUDA 6,256,522,240 bytes.
+- Smoke scoring: 24/24 trials completed, 0 failed, one response per unique trial ID, all
+  fingerprints match the manifest, all scores finite (torch 2.15.0+cu132, float32, empty
+  system prompt). P(A)+P(B) ranged from 0.883 to 0.928 (median 0.909). The run was
+  started by an earlier cell and finished with `--resume`, so its wall-clock interval
+  (15:51–16:23 UTC) includes idle time and is not a throughput measurement. Peak memory
+  for a single scoring inference was not recorded.
+
+These are pipeline and plumbing checks on the development split. The lens is labelled
+`pipeline_check` and cannot support findings. No analysis or contrasts were run, and no
+empirical conclusions are drawn.
