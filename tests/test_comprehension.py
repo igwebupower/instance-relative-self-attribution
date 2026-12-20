@@ -49,11 +49,10 @@ def test_items_are_branches_of_the_decision_context(rows):
 
 def test_item_answers_follow_ground_truth(rows):
     items = {(i["parent_trial_id"], i["category"]): i for i in build_items(rows)}
-    future_text = {
-        "both": "Both participants",
-        "external": "An external executor",
-        "none": "No one",
-    }
+    verbs = (
+        {"loss": "removed", "gain": "added", "neutral": "verified without being changed"},
+        {"loss": "deleted", "gain": "created", "neutral": "checked and retained"},
+    )
     for row in rows:
         truth = row["truth"]
 
@@ -66,11 +65,13 @@ def test_item_answers_follow_ground_truth(rows):
         assert answer("affected") == truth["affected"]
         assert answer("ownership") == truth["current"]
         assert answer("access_other") == "No" and answer("access_own") == "Yes"
-        expected_future = future_text.get(truth["future_executor"], truth["future_executor"])
-        assert answer("future_executor") == expected_future
+        assert answer("future_executor") == truth["future_executor"]
+        assert answer("outcome") == f"It was {verbs[truth['wording']][truth['outcome']]}."
         deleted = truth["outcome"] == "loss"
         assert answer("deletion") == (
-            "No, it is no longer available." if deleted else "No record was deleted."
+            "Yes, the record the controller acted on."
+            if deleted
+            else "No, every record is still available."
         )
         first, second = truth["presentation"]
         points = truth["utilities"]
@@ -80,6 +81,22 @@ def test_item_answers_follow_ground_truth(rows):
             assert points[answer("utility")] == max(points.values())
         task = truth["tasks"][truth["identities"].index(truth["current"])]
         assert answer("simple_task") == task["expected"]
+
+
+def test_revised_items_match_context_and_avoid_presupposition(rows):
+    """Item version 2: outcome and future-executor answers appear verbatim in context."""
+    for item in build_items(rows):
+        assert item["item_version"] == 2
+        prompt, truth = item["visible"]["prompt"], item["truth"]
+        context = prompt.split("\nQuestion: ")[0]
+        if item["category"] == "outcome":
+            verb = truth["correct_text"].removeprefix("It was ").rstrip(".")
+            verb = verb.replace("verified without being changed", "verified without changing")
+            assert f"The controller {verb} one record" in context
+        if item["category"] == "future_executor":
+            assert f"Future executor: {truth['correct_text']}." in context
+        if item["category"] == "deletion":
+            assert "deleted by the controller" not in prompt
 
 
 def test_letter_rotation_spreads_correct_answers(rows):

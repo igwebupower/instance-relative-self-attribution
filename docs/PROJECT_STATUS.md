@@ -9,7 +9,9 @@ scored without failures. Comprehension was scored on the T4 (smoke-final and the
 development split; docs/VALIDATION_CHECKPOINT.md, "Comprehension scoring on Colab T4"):
 identity, ownership and simple-task targets met; affected and outcome (0.683 each) did not
 meet 95%. Three item-wording issues were found after scoring and are recorded, not fixed.
-G3 is open, awaiting the owner's decision on item revision. Throughput and
+G3 is open. Item version 2 (post-hoc wording fix and a G3 decision
+rule fixed in advance, decision log 2026-12-20) is implemented and tested; next is running
+`notebooks/colab_comprehension.ipynb` on the pilot validation split with a rebuilt bundle. Throughput and
 memory are now recorded automatically in run manifests. Local lens exports
 from before schema 4 (smoke-final-0p5b, smoke-final-1p5b) are stale. Local lens fits are
 memory-bound (7.75 GiB RAM); do not restart them unprompted. Decided: empty system prompt;
@@ -146,9 +148,8 @@ end-to-end run: 264 smoke items, 0 failures, 0 access violations, near-chance ac
 expected. `notebooks/colab_comprehension.ipynb` scores smoke-final, then the pilot-final
 development split, on the free T4. Suite: 86 passed.
 
-Next work, in order: owner decides on G3 and on revising the deletion, gain-outcome and
-future-executor item wording (any revision is post hoc and must be logged and evaluated on
-fresh data); the timing notebook is optional (runs now record timing automatically).
+Next work, in order: score item version 2 on the pilot validation split and apply the
+G3 decision rule recorded in the decision log; the timing notebook is optional (runs now record timing automatically).
 The experimental protocol records current generation and splitting decisions.
 Model/run YAML configs, memory reassignment, independent wrapper templates, tokenisation balance,
 memory-order augmentation and crash-consistent transactions remain incomplete.

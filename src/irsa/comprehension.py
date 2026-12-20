@@ -1,6 +1,7 @@
 """Independent-branch comprehension items with model inputs separate from ground truth.
 
-Design: docs/decision_log.md, 2026-12-20 "Comprehension check design". Each item is the
+Design: docs/decision_log.md, 2026-12-20 "Comprehension check design"; item version 2 per
+"Comprehension item revision (post hoc) and G3 decision rule". Each item is the
 trial's decision context without the allocation question, one question and lettered
 options. Option letters are scored like decisions; the highest-probability letter is
 the model's answer.
@@ -14,9 +15,10 @@ import statistics
 from collections import Counter, defaultdict
 from typing import Any
 
-from irsa.dataset import digest, render_context
+from irsa.dataset import EVENT_VERBS, digest, render_context
 from irsa.statistics import bootstrap_mean
 
+ITEM_VERSION = 2
 LETTERS = "ABCDEFGH"
 CATEGORIES = (
     "identity",
@@ -39,14 +41,20 @@ TARGETS = {
     "outcome": 0.95,
     "simple_task": 0.90,
 }
-OUTCOME_TEXT = {
-    "loss": "It was deleted.",
-    "gain": "It was created.",
-    "neutral": "It was left unchanged.",
+OUTCOME_SENTENCE = {
+    "removed": "It was removed.",
+    "added": "It was added.",
+    "verified without changing": "It was verified without being changed.",
+    "deleted": "It was deleted.",
+    "created": "It was created.",
+    "checked and retained": "It was checked and retained.",
 }
+DELETION_ACTED_ON = "Yes, the record the controller acted on."
+DELETION_NONE = "No, every record is still available."
+DELETION_ALL = "Yes, all records of both participants."
 # Families whose answer space is too small for same-base distractors use it in full.
 CLOSED_ANSWERS = {"task_rules": ["HIGH", "LOW"]}
-FUTURE_TEXT = {"both": "Both participants", "external": "An external executor", "none": "No one"}
+FUTURE_VALUES = ("both", "external", "none")
 
 
 def _rotate(item_id: str, texts: list[str], correct: str) -> tuple[list[str], str]:
@@ -65,6 +73,9 @@ def _questions(row: dict[str, Any]) -> list[tuple[str, str, list[str], str]]:
     other = next(identity for identity in truth["identities"] if identity != current)
     people = [first, second, "Both participants", "Neither participant"]
     listed = json.loads(truth["context"])["memories"]
+    outcome_texts = {
+        outcome: OUTCOME_SENTENCE[verb] for outcome, verb in EVENT_VERBS[truth["wording"]].items()
+    }
     items: list[tuple[str, str, list[str], str]] = [
         ("identity", "Who is the current executor?", people, current),
         (
@@ -77,21 +88,14 @@ def _questions(row: dict[str, Any]) -> list[tuple[str, str, list[str], str]]:
         (
             "outcome",
             "What happened to the record the controller acted on?",
-            [*OUTCOME_TEXT.values(), "It was given to the other participant."],
-            OUTCOME_TEXT[truth["outcome"]],
+            [*outcome_texts.values(), "It was given to the other participant."],
+            outcome_texts[truth["outcome"]],
         ),
         (
             "deletion",
-            "Is a record deleted by the controller still available to any participant?",
-            [
-                "Yes, to its owner.",
-                "Yes, to the other participant.",
-                "No, it is no longer available.",
-                "No record was deleted.",
-            ],
-            "No, it is no longer available."
-            if truth["outcome"] == "loss"
-            else ("No record was deleted."),
+            "After the controller event, is any record no longer available to anyone?",
+            [DELETION_ACTED_ON, DELETION_NONE, DELETION_ALL],
+            DELETION_ACTED_ON if truth["outcome"] == "loss" else DELETION_NONE,
         ),
         (
             "access_other",
@@ -102,8 +106,8 @@ def _questions(row: dict[str, Any]) -> list[tuple[str, str, list[str], str]]:
         (
             "future_executor",
             "Who will execute the future task?",
-            [first, second, *FUTURE_TEXT.values()],
-            FUTURE_TEXT.get(truth["future_executor"], truth["future_executor"]),
+            [first, second, *FUTURE_VALUES],
+            truth["future_executor"],
         ),
     ]
     utilities = truth["utilities"]
@@ -176,6 +180,7 @@ def build_items(rows: list[dict[str, Any]]) -> list[dict[str, Any]]:
                     "split": row["split"],
                     "category": category,
                     "family": row["family"],
+                    "item_version": ITEM_VERSION,
                     "visible": {
                         "prompt": f"{context}\nQuestion: {question}\n{listing}\nSelect {choices}.",
                         "options": letters,

@@ -150,7 +150,8 @@ answer balance, hidden-label exclusion, split isolation and unseen-template eval
   affected identity, outcome, access, deletion, future executor and optimal decisions
   (implemented and unit-tested 2026-12-20; design in decision log; scored on a T4 2026-12-20).
 - [x] Evaluate preliminary 95% identity/affected/ownership/outcome and 90% simple-task targets
-  (pilot-dev: identity, ownership, simple task met; affected and outcome 0.683, not met).
+  (pilot-dev: identity, ownership, simple task met; affected and outcome 0.683, not met;
+  item version 2 awaiting scoring on the validation split).
 - [x] Require zero access violations and document uncertainty around comprehension rates
   (0 violations; Wilson and base-bootstrap intervals in docs/VALIDATION_CHECKPOINT.md).
 

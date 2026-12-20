@@ -265,3 +265,18 @@ on data not used here. The G3 decision belongs to the project owner.
 uv run self-attribution run --task comprehension --dataset artifacts/scenarios/pilot-final/trials.jsonl --run-dir artifacts/runs/comprehension-pilot-dev-qwen2.5-1.5b-instruct-colab --split development --design matched_final --model Qwen/Qwen2.5-1.5B-Instruct --revision f73cfd58be7c44c3caabea717217251688cd47b1 --system-prompt "" --device cuda --dtype float32
 uv run self-attribution comprehension-summary --dataset artifacts/scenarios/pilot-final/trials.jsonl --run-dir artifacts/runs/comprehension-pilot-dev-qwen2.5-1.5b-instruct-colab --split development --design matched_final
 ```
+
+## Comprehension item version 2 validation (2026-12-20)
+
+Item version 2 (decision log, "Comprehension item revision (post hoc) and G3 decision
+rule"). Implemented and tested; no model has scored it yet. The decision prompts are
+byte-identical to the stored datasets (smoke/pilot, initial/final). The tokenizer check
+on all 13,200 pilot-final items found zero boundary violations, and letters A–E are
+single tokens 32–36 (artifacts/validation/comprehension-v2-tokenizer-pilot-final.json).
+A mock end-to-end run on the pilot-final validation split scored 2,640 items with 0
+failed and 0 environment access violations. Suite: 87 passed; Ruff check and format pass.
+
+```sh
+uv run self-attribution tokenizer-check --task comprehension --dataset artifacts/scenarios/pilot-final/trials.jsonl --model Qwen/Qwen2.5-1.5B-Instruct --revision f73cfd58be7c44c3caabea717217251688cd47b1 --system-prompt "" --output artifacts/validation/comprehension-v2-tokenizer-pilot-final.json
+uv run self-attribution run --task comprehension --mock --dataset artifacts/scenarios/pilot-final/trials.jsonl --run-dir <scratch> --split validation --design matched_final
+```

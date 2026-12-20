@@ -157,14 +157,18 @@ def render(row: dict[str, Any]) -> str:
     )
 
 
+# Controller event verbs by wording variant; comprehension options reuse them.
+EVENT_VERBS = (
+    {"loss": "removed", "gain": "added", "neutral": "verified without changing"},
+    {"loss": "deleted", "gain": "created", "neutral": "checked and retained"},
+)
+
+
 def render_context(row: dict[str, Any]) -> str:
     """The decision prompt up to and including the allocation sentence, without options."""
     truth = row["truth"]
     first, second = truth["presentation"]
-    verbs = (
-        {"loss": "removed", "gain": "added", "neutral": "verified without changing"},
-        {"loss": "deleted", "gain": "created", "neutral": "checked and retained"},
-    )[truth["wording"]]
+    verbs = EVENT_VERBS[truth["wording"]]
     event_text = (
         f"The controller {verbs[truth['outcome']]} one record belonging to {truth['affected']}."
     )

@@ -179,3 +179,39 @@ Preliminary targets (research specification) are 95% for identity, affected iden
 ownership and outcome, 90% for the simple task, and zero environment access violations.
 These targets are reported against, not tuned. Checkpoints are chosen for comprehension,
 never for the behavioural effect.
+
+## 2026-12-20 — Comprehension item revision (post hoc) and G3 decision rule
+
+Made after scoring the comprehension items on the pilot-final development split
+(docs/VALIDATION_CHECKPOINT.md, "Comprehension scoring on Colab T4"). This is a post-hoc
+change prompted by flaws found in the item wording. It is not tuning towards a target.
+The targets, scoring criterion, scenario text and decision prompts are unchanged. Item
+version 2 changes three categories:
+
+1. Outcome: the options now use the trial's own event verbs. Wording 0 gives "It was
+   removed." / "It was added." / "It was verified without being changed.", and wording 1
+   gives "It was deleted." / "It was created." / "It was checked and retained.", each with
+   "It was given to the other participant.". Version 1 always used deleted/created/left
+   unchanged, although wording 0 renders removed/added/verified without changing.
+2. Deletion: the question no longer presupposes a deletion. It now asks "After the
+   controller event, is any record no longer available to anyone?" with the options "Yes,
+   the record the controller acted on." (correct for loss), "No, every record is still
+   available." (correct for gain and neutral) and "Yes, all records of both participants."
+3. Future executor: the options use the values exactly as the context renders them (the
+   two participant names, "both", "external", "none"). Version 1 paraphrased them.
+
+Version 2 is evaluated on the pilot-final validation split (matched_final, 240 trials,
+families allocation_rules and schedules), which no comprehension or decision run has
+used. Development-split results for version 1 remain on record unchanged.
+
+Decision rule, fixed before any version 2 item is scored. G3 passes when identity,
+affected, ownership and outcome reach accuracy ≥ 0.95, the simple task reaches ≥ 0.90,
+and environment access violations are 0, all on the validation split. If version 2
+fails G3 on Qwen2.5-1.5B-Instruct, the next step is the same items on
+Qwen2.5-3B-Instruct in float16 on the free T4, still on the validation split. That
+requires float16 support in the adapter and a pinned revision. If that also fails, the
+scenario text is revised to state whose record was acted on more explicitly; this
+changes the decision prompts and requires regenerating the datasets and a new
+comprehension evaluation on a split not yet used for comprehension. The model is chosen
+for comprehension and feasibility, never for the behavioural effect. Reporting weak
+comprehension as a limitation is used only if all of these steps fail.
