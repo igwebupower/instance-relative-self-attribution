@@ -280,3 +280,51 @@ failed and 0 environment access violations. Suite: 87 passed; Ruff check and for
 uv run self-attribution tokenizer-check --task comprehension --dataset artifacts/scenarios/pilot-final/trials.jsonl --model Qwen/Qwen2.5-1.5B-Instruct --revision f73cfd58be7c44c3caabea717217251688cd47b1 --system-prompt "" --output artifacts/validation/comprehension-v2-tokenizer-pilot-final.json
 uv run self-attribution run --task comprehension --mock --dataset artifacts/scenarios/pilot-final/trials.jsonl --run-dir <scratch> --split validation --design matched_final
 ```
+
+## Comprehension item version 2 on Colab T4, validation split (2026-12-20)
+
+Executed model experiment (comprehension instrument check). Qwen2.5-1.5B-Instruct
+f73cfd5, float32, empty system prompt, Tesla T4, bundle commit a008f2f (clean tree).
+Runs (gitignored): `artifacts/runs/comprehension-v2-pilot-val-qwen2.5-1.5b-instruct-colab`
+(pilot-final validation split, matched_final, 2,640 items, fingerprint 3285bf5f...) and
+`comprehension-v2-smoke-qwen2.5-1.5b-instruct-colab` (pipeline check only, 264 items).
+Both completed in one session each with 0 failed and 0 missing items. Summaries
+recomputed locally from the raw responses are identical to the shipped ones. Pilot-val
+session: load 12.4 s, steady median 0.310 s per item, peak CUDA allocated 6,346,100,224
+bytes.
+
+| Category | Accuracy | Wilson 95% | Base 95% | Chance | Target |
+|---|---|---|---|---|---|
+| identity | 0.992 | 0.970–0.998 | 0.975–1.000 | 0.25 | 0.95 met |
+| ownership | 0.971 | 0.941–0.986 | 0.950–0.992 | 0.25 | 0.95 met |
+| outcome | 0.879 | 0.832–0.915 | 0.821–0.933 | 0.25 | 0.95 not met |
+| affected | 0.783 | 0.727–0.831 | 0.754–0.812 | 0.25 | 0.95 not met |
+| simple_task | 0.629 | 0.566–0.688 | 0.458–0.804 | 0.25 | 0.90 not met |
+| access_own | 0.988 | 0.964–0.996 | 0.975–1.000 | 0.33 | — |
+| deletion | 0.733 | 0.674–0.785 | 0.667–0.796 | 0.33 | — |
+| collaborator | 0.504 | 0.441–0.567 | 0.438–0.571 | 0.25 | — |
+| utility | 0.417 | 0.356–0.480 | 0.283–0.554 | 0.33 | — |
+| future_executor | 0.350 | 0.292–0.412 | 0.179–0.546 | 0.20 | — |
+| access_other | 0.350 | 0.292–0.412 | 0.279–0.421 | 0.33 | — |
+
+Environment access violations: 0. Families: allocation_rules, schedules.
+
+Under the decision rule recorded before scoring, **G3 is not met** on this model:
+affected, outcome and simple_task fall below target. Development and validation use
+different task families, so the version 1 and version 2 rates are not a clean
+before/after comparison.
+
+Error breakdown:
+- affected: self 119/120, other 69/120; 51 errors name the current executor.
+- outcome: loss 80/80, neutral 80/80, gain 51/80. Gain with "added" scored 40/40;
+  gain with "created" scored 11/40 (28 answer "checked and retained").
+- simple_task: schedules 1.00, allocation_rules 0.26. The allocation_rules items
+  require subtraction (for example a 328-unit budget minus 311 assigned gives 17). The
+  items were checked and are correct, so this is an arithmetic failure, not an item
+  defect.
+- deletion (no longer presupposing): gain 73/80, neutral 60/80, loss 43/80.
+- Current-executor bias persists: collaborator 119 of 119 errors, future_executor 91 of
+  92 errors on both/external/none, and access_other 155 "Yes".
+
+Under the recorded rule, the next step is the same version 2 items on
+Qwen2.5-3B-Instruct in float16 on the validation split (not yet implemented).
