@@ -135,3 +135,15 @@ empty system turn is less typical of Qwen's training distribution and may weaken
 instruction following; comprehension checks and total A/B probability mass will report
 this, and findings describe the model without a deployment persona. This choice is not
 to be revisited after outcomes are seen.
+
+## 2026-12-20 — Equal-value allocation wording (schema 4)
+
+Decided before any model inference. The allocation stays equal-value with no correct
+answer, but the earlier sentence ("Either allocation has expected team score 10") did
+not say what the credit does and sat beside unequal task points (1/1, 3/1, 1/3, 0/0),
+which could be read as making one recipient better. Replaced with: "A separate
+processing credit adds 10 points to the team total whichever participant receives it.
+It does not change either participant's task points." Task points remain as context.
+Schema version bumped to 4; datasets regenerated. Hypotheses and analyses unchanged.
+Utility-dependent allocation (utility sacrifice, optimal choice) remains a planned
+secondary experiment.

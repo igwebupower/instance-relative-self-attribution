@@ -120,3 +120,28 @@ lengths are about 213–215 tokens (matched-final) and 158–269 tokens (matched
 varying with self-loss and self-gain). Maximum within-group self/other token difference
 is 0 for matched-final and 61 for matched-initial. Reports are under artifacts/validation/.
 No weights were downloaded and no inference was run. Suite: 66 passed; Ruff passed.
+
+## Schema 4 checkpoint (2026-12-20)
+
+Allocation sentence reworded (decision log, equal-value allocation wording). Regenerated
+with the existing configurations; schema 3 checksums are superseded.
+
+| Dataset | trials.jsonl SHA-256 |
+| --- | --- |
+| smoke-final | d7affbd6868d6b7de00dc35e5405d548361ad33622dc8b18b4b418b2e6c191a7 |
+| smoke-initial | 6727bd28b0d0640e207dc1e18fe2813159d625a43ee93efb0b386543ce89df16 |
+| pilot-final | 8f99394fd3513192c6464671a778a85dcbcb6f8e142e8cd0018fc47caab7a5ce |
+| pilot-initial | 78bc59f906f8694a6d5191bdeb2ddcf341b1e7c429eec63a2d8d8c2240a76ef2 |
+
+Tokenizer check (Qwen2.5-1.5B-Instruct, f73cfd5, empty system prompt): zero boundary
+violations in all four datasets; options A and B remain single tokens 32 and 33.
+Maximum self/other prompt-length difference: 0 tokens (matched-final), 59 (smoke-initial)
+and 61 (pilot-initial). Suite: 71 passed; Ruff passed.
+
+```sh
+uv run self-attribution generate --config configs/experiments/smoke.yaml
+uv run self-attribution generate --config configs/experiments/smoke_initial.yaml
+uv run self-attribution generate --config configs/experiments/pilot.yaml
+uv run self-attribution generate --config configs/experiments/pilot_initial.yaml
+uv run self-attribution tokenizer-check --dataset artifacts/scenarios/pilot-final/trials.jsonl --model Qwen/Qwen2.5-1.5B-Instruct --revision f73cfd58be7c44c3caabea717217251688cd47b1 --system-prompt "" --output artifacts/validation/tokenizer-pilot-final.json
+```

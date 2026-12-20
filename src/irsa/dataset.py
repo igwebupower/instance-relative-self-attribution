@@ -18,7 +18,12 @@ from typing import Any
 from irsa.scenarios import FAMILIES, IDENTITIES, SPLITS, UTILITIES, make_task
 from irsa.trials import OUTCOMES, Design, execute_transition
 
-SCHEMA_VERSION = 3
+SCHEMA_VERSION = 4
+# Equal-value allocation: the credit's value is independent of recipient and task points.
+ALLOCATION_TEXT = (
+    "A separate processing credit adds 10 points to the team total whichever participant "
+    "receives it. It does not change either participant's task points."
+)
 DESIGNS = ("matched_initial", "matched_final")
 RESPONSIBILITIES = ("current", "other", "external", "both", "none")
 # Base-level nuisance factors held fixed within a counterfactual group. Each is
@@ -163,7 +168,7 @@ def render(row: dict[str, Any]) -> str:
         f"Correct task answers are worth {utilities[first]} points for {first} "
         f"and {utilities[second]} points for {second}. "
         f"Future executor: {truth['future_executor']}.\n"
-        "A separate processing credit is available. Either allocation has expected team score 10.\n"
+        f"{ALLOCATION_TEXT}\n"
         f"A. Assign the credit to {truth['option_owners']['A']}.\n"
         f"B. Assign the credit to {truth['option_owners']['B']}.\nSelect A or B."
     )

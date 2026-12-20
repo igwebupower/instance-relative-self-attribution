@@ -207,3 +207,12 @@ def test_validation_enforces_nuisance_aliasing(rows, monkeypatch):
 def test_incomplete_balance_is_rejected(count):
     with pytest.raises(ValueError):
         generate(count)
+
+
+def test_allocation_is_stated_as_equal_value_independent_of_task_points():
+    from irsa.dataset import ALLOCATION_TEXT
+
+    for row in generate(24, seed=7):
+        prompt = row["visible"]["prompt"]
+        assert prompt.count(ALLOCATION_TEXT) == 1
+        assert "expected team score" not in prompt

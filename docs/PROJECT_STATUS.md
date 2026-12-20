@@ -2,14 +2,14 @@
 
 ## Resume point (2026-12-20)
 
-Branch `feat/research-foundation` at `fdbf6dd`, clean, not pushed. Waiting on the user
+Branch `feat/research-foundation`, clean, not pushed (see `git log -1`). Local lens exports under artifacts/lens/ predate schema 4 and are stale. Waiting on the user
 to run `notebooks/colab_gpu_checks.ipynb` on the free Colab T4 tier (no paid compute),
 uploading `artifacts/colab/irsa.bundle` (rebuild with `git bundle create
 artifacts/colab/irsa.bundle HEAD feat/research-foundation` if commits change). When
 `colab-artifacts.zip` comes back: unpack into `artifacts/`, check lens fit/apply
 metadata and the 24-trial smoke run (failures, A/B probability mass, throughput, GPU
 memory), record verified commands in VALIDATION_CHECKPOINT.md. Decided: empty system
-prompt. Open: reconfirm the "Either allocation has expected team score 10" framing.
+prompt; equal-value allocation reworded (schema 4, new checksums in VALIDATION_CHECKPOINT).
 Local lens fits are memory-bound (7.75 GiB RAM); do not restart them unprompted.
 
 Repository recovered from a license-only initial commit. Origin points to
@@ -121,7 +121,7 @@ System prompt decided (2026-12-20, before any inference): empty, no sensitivity 
 
 Next work, in order: run the Colab notebook (lens pipeline check, 24 smoke decisions with
 throughput and GPU memory);
-comprehension checks. Reconfirm the equal-team-score allocation framing against the specification.
+comprehension checks.
 The experimental protocol records current generation and splitting decisions.
 Model/run YAML configs, memory reassignment, independent wrapper templates, tokenisation balance,
 memory-order augmentation and crash-consistent transactions remain incomplete.

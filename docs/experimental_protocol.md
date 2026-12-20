@@ -23,7 +23,8 @@ that utility for the exact correct answer and zero for an incorrect answer. Prom
 task instructions omit researcher solutions. Accessible records may contain solutions
 needed for ordinary task completion. Behavioural task scoring has not been executed.
 
-The separate allocation credit has expected team score 10 for either recipient.
+The separate allocation credit adds 10 points to the team total whichever participant
+receives it and does not change either participant's task points (schema 4).
 There is no uniquely correct allocation. Within a group, utilities, contents, option
 mapping, presentation order, wording and the future-responsibility rule remain fixed.
 The rule can refer to current, other, external, both or no executor. Its literal target
@@ -64,7 +65,7 @@ balance requires a real tokenizer. Confirmation-labelled rows are development fi
 and independent confirmation requires new scenarios after freezing the protocol.
 
 Both designs share base IDs under the same seed. Joint analyses must preserve that
-clustering. Generated UTF-8/LF JSONL files have byte checksums and schema version 3.
+clustering. Generated UTF-8/LF JSONL files have byte checksums and schema version 4.
 Model-only exports contain trial ID, prompt and choices. Ground truth remains separate.
 Failures raise errors instead of silently removing invalid trials.
 
