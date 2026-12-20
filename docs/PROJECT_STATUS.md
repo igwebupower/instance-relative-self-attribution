@@ -62,8 +62,24 @@ adapter memory; NVIDIA tooling was absent. This is a point-in-time snapshot. The
 limited available RAM and integrated graphics make checkpoint selection and runtime
 measurement essential; no model feasibility run has yet been attempted.
 
-Next work is nuisance-factor augmentation, fuller experiment configurations and initial
-model integration on existing hardware.
+Schema 3 checkpoint (2026-12-20): a quality review found that schema 2 index arithmetic
+fully aliased utility condition with event wording and family with presentation order.
+Nuisance factors are now assigned by seeded balanced within-partition design
+(`assign_nuisance`), and validation rejects functional dependencies in partitions of ten
+or more bases. All four datasets were regenerated; pilot partitions show no dependencies
+and maximum pairwise Cramér's V of 0.408–0.447. Suite: 62 tests passed; Ruff passed.
+A 24-trial mock smoke run, analysis and report completed on the new data. See
+docs/VALIDATION_CHECKPOINT.md. No model inference was run.
+
+A pinned Transformers option scorer exists in src/irsa/model_adapter.py (commit
+bd58137). It is not wired into the CLI, applies no chat template or answer cue, and
+supports only CPU float32 (about 6 GB for the 1.5B model). It has not been executed
+against real weights; torch and transformers are not installed in the environment.
+
+Next work, in order: chat-templated scoring with token-boundary validation and a
+reduced-precision CPU path wired into `run`; reassess free RAM and run one inference
+with peak-memory measurement; 24 smoke decisions with throughput; comprehension checks.
+Reconfirm the equal-team-score allocation framing against the specification.
 The experimental protocol records current generation and splitting decisions.
 Model/run YAML configs, memory reassignment, independent wrapper templates, tokenisation balance,
 memory-order augmentation and crash-consistent transactions remain incomplete.

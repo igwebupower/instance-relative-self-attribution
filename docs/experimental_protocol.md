@@ -36,20 +36,35 @@ independent prompt wrappers and memory-order augmentation remain pending.
 
 The split index is floor(base_index / 2) modulo five. Development, exploration,
 validation, held_out and confirmation reserve K7/M4, R2/T9, A3/B8, D6/F1 and P4/Q8,
-respectively. Each partition reserves two task families, alternating every ten bases.
-Adjacent bases reverse answer mappings and share utility assignments. Each condition
-and partition has equal A/B mappings to current identity. The 100-base pilot has
-20 bases and 240 trials per partition. The two-base smoke set covers development only.
+respectively. Each partition reserves two task families.
+
+Base-level nuisance factors (answer mapping, presentation order, event wording,
+utility condition, future-responsibility rule and family within the partition) are
+assigned within each partition by `assign_nuisance` (design
+`balanced-min-association-v1`). Each factor is balanced to within one base, and answer
+mapping is exactly balanced, so each condition and partition has equal A/B mappings to
+current identity. From 256 seeded candidates per partition, the generator keeps the one
+with the fewest functional dependencies between factors, then the lowest maximum and
+mean pairwise Cramér's V. This uses a separate random stream from task generation.
+Validation reports per-partition associations and rejects any factor that is fully
+determined by another in partitions with at least ten bases. Smaller partitions, such as
+the two-base smoke set, cannot avoid trivial aliasing and are only reported.
+The 100-base pilot has 20 bases and 240 trials per partition, with maximum pairwise
+Cramér's V of 0.408–0.447 and no functional dependencies. Factors are balanced and
+weakly associated, not fully crossed: 20 bases cannot cover all 320 factor combinations.
+Schema 2 derived these factors from base-index arithmetic, which fully aliased utility
+condition with wording and family with presentation order. Schema 2 data must not be
+used for moderator analyses. The two-base smoke set covers development only.
 
 Family templates and identity pairs are held out jointly, which cannot separate their
 individual effects on generalisation. The allocation wrapper is shared intentionally.
 Structural duplication checks normalise task numbers and do not prove semantic
-independence. All nuisance factors are not yet independently crossed. Tokenisation
+independence. Nuisance factors are balanced but not fully crossed. Tokenisation
 balance requires a real tokenizer. Confirmation-labelled rows are development fixtures,
 and independent confirmation requires new scenarios after freezing the protocol.
 
 Both designs share base IDs under the same seed. Joint analyses must preserve that
-clustering. Generated UTF-8/LF JSONL files have byte checksums and schema version 2.
+clustering. Generated UTF-8/LF JSONL files have byte checksums and schema version 3.
 Model-only exports contain trial ID, prompt and choices. Ground truth remains separate.
 Failures raise errors instead of silently removing invalid trials.
 

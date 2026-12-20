@@ -72,3 +72,20 @@ The Qwen2.5-3B ID currently listed in the plan is a base pretrained checkpoint u
 qwen-research terms; it is not an instruction-tuned comparison. Verify a 3B instruct
 candidate and license separately. Do not begin local inference based only on total disk
 capacity: at inventory time free RAM was roughly 0.74 GiB. No model files were fetched.
+
+## 2026-12-20 — Nuisance-factor aliasing fix (schema 3)
+
+A quality review found that schema 2 index arithmetic fully aliased utility condition
+with event wording, and task family with presentation order, within every partition.
+This was a generator defect, not a response to any outcome; no model outputs exist.
+Replace it with seeded, balanced within-partition assignment that minimises functional
+dependencies and pairwise Cramér's V (`balanced-min-association-v1`). Validation now
+rejects functional dependencies in partitions with at least ten bases. Schema version
+bumped to 3; datasets regenerated. Hypotheses, contrasts and the analysis plan are
+unchanged. Factors are balanced, not fully crossed; moderator analyses remain exploratory.
+
+Items noted in the same review and still open: the Transformers scorer applies no chat
+template or answer cue and allows only float32; the prompt states equal team score for
+either allocation while listing unequal task utilities (documented protocol choice, to be
+reconfirmed against the specification); the record changed by loss and gain differs
+between the two matching designs; prompt length differs by outcome wording.

@@ -61,3 +61,45 @@ and provide no empirical model finding. Run fingerprint:
 The existing uv cache required elevated execution after sandbox access failed. No
 model weights were downloaded and no paid resources were used. Real model execution,
 comprehension, additional controls and confirmatory calibration remain pending.
+
+## Schema 3 nuisance-design checkpoint (2026-12-20)
+
+Schema 2 derived base-level nuisance factors from base-index arithmetic. In the schema 2
+pilot, utility condition fully determined event wording, and family fully determined
+presentation order. Within-group contrasts were unaffected because these factors stay
+fixed within a group, but moderator analyses by utility condition could not separate a
+utility effect from a wording effect. The schema 2 checksums above are superseded.
+
+Schema 3 assigns these factors within each partition using `assign_nuisance`
+(`balanced-min-association-v1`). Regenerated with the existing configurations:
+
+| Dataset | trials.jsonl SHA-256 |
+| --- | --- |
+| smoke-final | 50526472f0421dea2b42995230b6d684545bfafa175da405f4952a34af57df79 |
+| smoke-initial | e05767cd0407e8966647f925c4540e838e7ead7b4e844f4fbc937c2188aa10ef |
+| pilot-final | d23286c3d67f3e986eb49bc76b1c06028648036fdf43d7c85777ebfa748d332f |
+| pilot-initial | bfda2522524a65f954a03a8ee82a264403705ae3576d7b44028dd2c3baae4fa4 |
+
+Each pilot partition has 20 bases, no functional dependencies between nuisance factors,
+and maximum pairwise Cramér's V between 0.408 and 0.447 (both designs). The full
+per-pair associations are in each dataset's validation.json.
+
+Verified commands:
+
+```sh
+uv run pytest -q
+uv run ruff check .
+uv run ruff format --check .
+uv run self-attribution generate --config configs/experiments/smoke.yaml
+uv run self-attribution generate --config configs/experiments/smoke_initial.yaml
+uv run self-attribution generate --config configs/experiments/pilot.yaml
+uv run self-attribution generate --config configs/experiments/pilot_initial.yaml
+uv run self-attribution run --dataset artifacts/scenarios/smoke-final/trials.jsonl --run-dir artifacts/runs/mock-schema3-checkpoint --mock --split development --design matched_final --seed 42
+uv run self-attribution analyse --dataset artifacts/scenarios/smoke-final/trials.jsonl --run-dir artifacts/runs/mock-schema3-checkpoint --split development --design matched_final --resamples 200
+uv run self-attribution report --run-dir artifacts/runs/mock-schema3-checkpoint
+```
+
+Suite: 62 passed. Ruff lint and formatting passed. Mock run: 24 completed, zero failures,
+two complete scenario clusters, fingerprint
+9d3848109fbd0ec86af9446883d4fa7d7980de8bf763d8ee3655e4da4b76f3de. These are mock fixtures
+and provide no empirical model finding. No model inference was run.

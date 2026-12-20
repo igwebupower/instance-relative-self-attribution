@@ -8,7 +8,18 @@ from collections import Counter, defaultdict
 
 import pytest
 
-from irsa.dataset import digest, generate, render, save, validate
+from irsa.dataset import (
+    NUISANCE_LEVELS,
+    assign_nuisance,
+    cramers_v,
+    digest,
+    functional_dependencies,
+    generate,
+    nuisance_summary,
+    render,
+    save,
+    validate,
+)
 from irsa.scenarios import FAMILIES, make_task
 
 
@@ -143,6 +154,53 @@ def test_all_task_families_have_deterministic_utility_scoring():
 
 def test_rendering_is_reconstructed_from_factors(rows):
     assert all(row["visible"]["prompt"] == render(row) for row in rows)
+
+
+def test_previous_index_arithmetic_aliasing_is_detected():
+    # Reproduces the schema-2 assignment: utility k % 4 fixed wording k % 2, and family
+    # and presentation order both followed floor(index / 10).
+    ks = [k for k in range(50) if k % 5 == 0 for _ in (0, 1)]
+    indices = [2 * k + offset for k in range(50) if k % 5 == 0 for offset in (0, 1)]
+    table = {
+        "utility": [k % 4 for k in ks],
+        "wording": [k % 2 for k in ks],
+        "family_slot": [(i // 10) % 2 for i in indices],
+        "presentation_reversed": [(i // 10) % 2 for i in indices],
+    }
+    dependencies = functional_dependencies(table)
+    assert ("utility", "wording") in dependencies
+    assert ("family_slot", "presentation_reversed") in dependencies
+    assert cramers_v(table["family_slot"], table["presentation_reversed"]) == pytest.approx(1.0)
+
+
+def test_pilot_nuisance_assignment_is_balanced_and_unaliased():
+    assignment = assign_nuisance(100, 1729)
+    assert assignment == assign_nuisance(100, 1729)
+    assert assignment != assign_nuisance(100, 42)
+    for split in range(5):
+        members = [assignment[i] for i in range(100) if (i // 2) % 5 == split]
+        assert len(members) == 20
+        table = {name: [m[name] for m in members] for name in NUISANCE_LEVELS}
+        assert Counter(table["option_reversed"]) == {0: 10, 1: 10}
+        for name, levels in NUISANCE_LEVELS.items():
+            counts = Counter(table[name])
+            assert len(counts) == levels
+            assert max(counts.values()) - min(counts.values()) <= 1
+        assert functional_dependencies(table) == []
+        assert nuisance_summary(table)["max_cramers_v"] < 0.6
+
+
+def test_validation_enforces_nuisance_aliasing(rows, monkeypatch):
+    import irsa.dataset as dataset
+
+    report = validate(rows)
+    assert set(report["nuisance_balance"]) == {
+        f"matched_final/{split}"
+        for split in ("development", "exploration", "validation", "held_out", "confirmation")
+    }
+    monkeypatch.setattr(dataset, "ALIAS_CHECK_MIN_BASES", 2)
+    with pytest.raises(ValueError, match="aliased"):
+        validate(rows)
 
 
 @pytest.mark.parametrize("count", [0, -24, 12, 25])

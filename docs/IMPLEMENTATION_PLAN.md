@@ -111,6 +111,10 @@ deletion. Inference-cache and persistent-history isolation await model integrati
   and procedures. Families must differ in task construction and wording.
 - [ ] Counterbalance identity, affected identity, answer mapping, memory order,
   participant order, event wording, utility, future executor and template.
+  - [x] Remove index-arithmetic aliasing; balanced within-partition assignment of answer
+    mapping, participant order, wording, utility, future executor and family (schema 3).
+  - [x] Validate and reject functional dependencies between nuisance factors.
+  - [ ] Memory order and independent wrapper templates (pending).
 - [x] Add K7/M4, R2/T9, A3/B8, D6/F1 and P4/Q8 identity pairs.
 - [x] Reserve unseen identities and family templates for independent evaluation.
 - [x] Keep every base scenario and all its variants within one partition.
