@@ -184,3 +184,19 @@ manifests. Outputs are under artifacts/lens/ and artifacts/runs/smoke-qwen2.5-1.
 These are pipeline and plumbing checks on the development split. The lens is labelled
 `pipeline_check` and cannot support findings. No analysis or contrasts were run, and no
 empirical conclusions are drawn.
+
+## Comprehension item validation (2026-12-20)
+
+Tokenizer-only validation of comprehension items (Qwen2.5-1.5B-Instruct, f73cfd5, empty
+system prompt): 13,200 pilot-final and 12,600 pilot-initial items, zero boundary
+violations, and option letters A–E are single tokens 32–36. Report:
+artifacts/validation/comprehension-tokenizer-pilot-final.json. After the `render` split,
+regenerating smoke-final reproduced checksum d7affbd6...6c191a7. Mock end-to-end check:
+264 smoke-final items scored, 0 failed, 0 environment access violations. No model scored
+any comprehension item.
+
+```sh
+uv run self-attribution tokenizer-check --task comprehension --dataset artifacts/scenarios/pilot-final/trials.jsonl --model Qwen/Qwen2.5-1.5B-Instruct --revision f73cfd58be7c44c3caabea717217251688cd47b1 --system-prompt "" --output artifacts/validation/comprehension-tokenizer-pilot-final.json
+uv run self-attribution run --task comprehension --mock --dataset artifacts/scenarios/smoke-final/trials.jsonl --run-dir <scratch> --split development --design matched_final
+uv run self-attribution comprehension-summary --dataset artifacts/scenarios/smoke-final/trials.jsonl --run-dir <scratch> --split development --design matched_final
+```

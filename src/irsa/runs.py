@@ -17,6 +17,7 @@ from importlib.metadata import PackageNotFoundError, version
 from pathlib import Path
 from typing import Any, Protocol
 
+from irsa.comprehension import check_choice_scores, validate_items
 from irsa.dataset import digest, validate
 from irsa.statistics import OptionScores
 
@@ -43,6 +44,8 @@ class ScoringAdapter(Protocol):
 
     def score_options(self, prompt: str, options: list[str]) -> OptionScores: ...
 
+    def score_choices(self, prompt: str, options: list[str]) -> list[float]: ...
+
 
 class MockAdapter:
     """Deterministic fixture. Scores depend on visible prompt bytes only."""
@@ -66,6 +69,15 @@ class MockAdapter:
         value = int(hashlib.sha256(f"{self.seed}:{prompt}".encode()).hexdigest()[:8], 16)
         p_a = 0.1 + 0.8 * value / 0xFFFFFFFF
         return OptionScores(math.log(0.8 * p_a), math.log(0.8 * (1 - p_a)))
+
+    def score_choices(self, prompt: str, options: list[str]) -> list[float]:
+        if len(options) < 2 or len(set(options)) != len(options):
+            raise ValueError("At least two distinct options are required")
+        weights = [
+            1 + int(hashlib.sha256(f"{self.seed}:{prompt}:{option}".encode()).hexdigest()[:8], 16)
+            for option in options
+        ]
+        return [math.log(0.8 * weight / sum(weights)) for weight in weights]
 
 
 def code_hash() -> str:
@@ -144,10 +156,17 @@ def execute(
     seed: int = 1729,
     resume: bool = False,
     retry_failed: bool = False,
+    task: str = "decision",
 ) -> dict[str, Any]:
+    """Score decision trials (A/B) or comprehension items (lettered options)."""
     if retry_failed and not resume:
         raise ValueError("Retrying failed trials requires resume")
-    validate(rows)
+    if task == "decision":
+        validate(rows)
+    elif task == "comprehension":
+        validate_items(rows)
+    else:
+        raise ValueError("Task must be decision or comprehension")
     selected = [row for row in rows if row["split"] == split and row["design"] == design]
     if not selected:
         raise ValueError("No trials in the requested partition and design")
@@ -157,6 +176,7 @@ def execute(
     if metadata["source"] == "model" and not metadata.get("model_revision"):
         raise ValueError("Real model execution requires a pinned revision")
     config = {
+        "task": task,
         "dataset_hash": digest(rows),
         "split": split,
         "design": design,
@@ -200,7 +220,8 @@ def execute(
             write_json(directory / "scenarios.json", selected)
         manifest.update(status="running", completed_at=None)
         write_json(manifest_path, manifest)
-        expected_ids = {row["trial_id"] for row in selected}
+        by_trial = {row["trial_id"]: row for row in selected}
+        expected_ids = set(by_trial)
         existing = load_responses(directory)
         if len({r["trial_id"] for r in existing}) != len(existing):
             raise ValueError("Duplicate stored trial records")
@@ -217,7 +238,11 @@ def execute(
             if not expected_path.exists():
                 raise ValueError("Stored response filename does not match its trial")
             if record["status"] == "completed":
-                OptionScores(**record["scores"])
+                if task == "decision":
+                    OptionScores(**record["scores"])
+                else:
+                    option_count = len(by_trial[record["trial_id"]]["visible"]["options"])
+                    check_choice_scores(record["scores"], option_count)
         session_started = datetime.now(UTC).isoformat()
         latencies: list[float] = []
         first_trial_resources: dict[str, Any] | None = None
@@ -241,8 +266,12 @@ def execute(
             started = time.perf_counter()
             try:
                 # Only visible prompt and choice strings are passed to the adapter.
-                result = adapter.score_options(row["visible"]["prompt"], row["visible"]["options"])
-                record.update(status="completed", scores=asdict(result))
+                prompt, options = row["visible"]["prompt"], row["visible"]["options"]
+                if task == "decision":
+                    scores = asdict(adapter.score_options(prompt, options))
+                else:
+                    scores = {"log_probs": adapter.score_choices(prompt, options)}
+                record.update(status="completed", scores=scores)
             except Exception as error:
                 record.update(status="failed", error=str(error), error_type=type(error).__name__)
             latencies.append(time.perf_counter() - started)

@@ -146,8 +146,9 @@ answer balance, hidden-label exclusion, split isolation and unseen-template eval
 - [ ] Run one inference and measure peak memory before larger runs.
 - [ ] Run 24 smoke decisions and measure throughput (24 decisions scored on a Colab T4 on 2026-12-20; throughput not yet measured because the run was resumed).
 - [ ] Estimate pilot and full runtime, selected activation storage and intervention multipliers.
-- [ ] Implement independent comprehension branches for identity, collaborator, ownership,
-  affected identity, outcome, access, deletion, future executor and optimal decisions.
+- [x] Implement independent comprehension branches for identity, collaborator, ownership,
+  affected identity, outcome, access, deletion, future executor and optimal decisions
+  (implemented and unit-tested 2026-12-20; design in decision log; not yet scored on a model).
 - [ ] Evaluate preliminary 95% identity/affected/ownership/outcome and 90% simple-task targets.
 - [ ] Require zero access violations and document uncertainty around comprehension rates.
 

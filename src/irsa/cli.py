@@ -11,7 +11,7 @@ from typing import Any
 
 from irsa.analysis import analyse_run
 from irsa.config import GenerationConfig
-from irsa.dataset import generate, save
+from irsa.dataset import digest, generate, save
 from irsa.runs import MockAdapter, execute, load_responses, write_json
 from irsa.validation import simulate
 
@@ -43,6 +43,20 @@ def main() -> None:
     run.add_argument("--seed", type=int, default=1729)
     run.add_argument("--resume", action="store_true")
     run.add_argument("--retry-failed", action="store_true")
+    run.add_argument(
+        "--task",
+        choices=("decision", "comprehension"),
+        default="decision",
+        help="comprehension scores independent-branch items built from the trials",
+    )
+    summary = commands.add_parser(
+        "comprehension-summary", help="Accuracy and uncertainty for a comprehension run"
+    )
+    summary.add_argument("--dataset", type=Path, required=True)
+    summary.add_argument("--run-dir", type=Path, required=True)
+    summary.add_argument("--split", required=True)
+    summary.add_argument("--design", choices=("matched_initial", "matched_final"), required=True)
+    summary.add_argument("--seed", type=int, default=1729)
     analysis = commands.add_parser("analyse")
     analysis.add_argument("--dataset", type=Path, required=True)
     analysis.add_argument("--run-dir", type=Path, required=True)
@@ -58,6 +72,7 @@ def main() -> None:
     tokenizer.add_argument("--dataset", type=Path, required=True)
     tokenizer.add_argument("--model", required=True)
     tokenizer.add_argument("--output", type=Path)
+    tokenizer.add_argument("--task", choices=("decision", "comprehension"), default="decision")
     add_model_arguments(tokenizer)
     lens = commands.add_parser(
         "export-lens-inputs", help="Write chat-rendered text and token positions for jlens"
@@ -97,6 +112,10 @@ def main() -> None:
                 )
         elif args.command == "run":
             rows = read_dataset(args.dataset)
+            if args.task == "comprehension":
+                from irsa.comprehension import build_items
+
+                rows = build_items(rows)
             result = execute(
                 rows,
                 args.run_dir,
@@ -106,7 +125,27 @@ def main() -> None:
                 seed=args.seed,
                 resume=args.resume,
                 retry_failed=args.retry_failed,
+                task=args.task,
             )
+        elif args.command == "comprehension-summary":
+            from irsa.comprehension import build_items, summarise
+
+            rows = [
+                row
+                for row in read_dataset(args.dataset)
+                if row["split"] == args.split and row["design"] == args.design
+            ]
+            manifest = json.loads((args.run_dir / "manifest.json").read_text(encoding="utf-8"))
+            if manifest["config"].get("task") != "comprehension":
+                raise ValueError("Run is not a comprehension run")
+            items = build_items(rows)
+            if manifest["config"]["dataset_hash"] != digest(
+                build_items(read_dataset(args.dataset))
+            ):
+                raise ValueError("Run was scored on different comprehension items")
+            result = summarise(items, load_responses(args.run_dir), rows, seed=args.seed)
+            result.update(run_fingerprint=manifest["fingerprint"], source=manifest["source"])
+            write_json(args.run_dir / "comprehension_summary.json", result)
         elif args.command == "analyse":
             result = analyse_run(
                 read_dataset(args.dataset),
@@ -122,12 +161,23 @@ def main() -> None:
 
             if args.revision is None or args.system_prompt is None:
                 parser.error("tokenizer-check requires --revision and --system-prompt")
-            result = tokenizer_report(
-                read_dataset(args.dataset),
-                load_tokenizer(args.model, args.revision),
-                system_prompt=args.system_prompt,
-                answer_prefix=args.answer_prefix,
-            )
+            if args.task == "comprehension":
+                from irsa.comprehension import build_items
+                from irsa.model_adapter import comprehension_tokenizer_report
+
+                result = comprehension_tokenizer_report(
+                    build_items(read_dataset(args.dataset)),
+                    load_tokenizer(args.model, args.revision),
+                    system_prompt=args.system_prompt,
+                    answer_prefix=args.answer_prefix,
+                )
+            else:
+                result = tokenizer_report(
+                    read_dataset(args.dataset),
+                    load_tokenizer(args.model, args.revision),
+                    system_prompt=args.system_prompt,
+                    answer_prefix=args.answer_prefix,
+                )
             result.update(model_id=args.model, model_revision=args.revision)
             if args.output is not None:
                 write_json(args.output, result)
@@ -145,7 +195,6 @@ def main() -> None:
                 system_prompt=args.system_prompt,
                 answer_prefix=args.answer_prefix,
             )
-            from irsa.dataset import digest
 
             args.output.mkdir(parents=True, exist_ok=False)
             payload = "".join(json.dumps(r, sort_keys=True) + "\n" for r in records)

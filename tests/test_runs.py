@@ -297,3 +297,40 @@ def test_scoring_paths_match_direct_log_softmax():
 def test_adapter_rejects_unsupported_device_before_loading():
     with pytest.raises(ValueError, match="Supported devices"):
         TransformersAdapter("Qwen/Qwen2.5-0.5B-Instruct", "a" * 40, system_prompt="", device="mps")
+
+
+def test_choice_scoring_matches_direct_log_softmax_for_four_options():
+    torch = pytest.importorskip("torch")
+
+    class FixedModel:
+        def __init__(self):
+            self.table = torch.randn(256, 256, generator=torch.Generator().manual_seed(5))
+
+        def __call__(self, input_ids, use_cache):
+            return type("Output", (), {"logits": self.table[input_ids]})()
+
+    adapter = TransformersAdapter.__new__(TransformersAdapter)
+    adapter._torch = torch
+    adapter.device = "cpu"
+    adapter.tokenizer = CharTokenizer()
+    adapter.model = FixedModel()
+    adapter.system_prompt = ""
+    adapter.answer_prefix = ""
+    expected = torch.log_softmax(adapter.model.table[ord(">")], dim=-1)
+    scores = adapter.score_choices("prompt", ["A", "B", "C", "D"])
+    assert scores == pytest.approx([float(expected[ord(c)]) for c in "ABCD"])
+    pair = adapter.score_options("prompt", ["A", "B"])
+    assert [pair.log_a, pair.log_b] == pytest.approx(scores[:2])
+    with pytest.raises(ValueError, match="exactly two"):
+        adapter.score_options("prompt", ["A", "B", "C"])
+
+
+def test_comprehension_tokenizer_report_on_generated_rows():
+    from irsa.comprehension import build_items
+    from irsa.model_adapter import comprehension_tokenizer_report
+
+    items = build_items(generate(24, seed=42))
+    report = comprehension_tokenizer_report(items, CharTokenizer(), system_prompt="")
+    assert report["items"] == len(items) and report["boundary_violations"] == 0
+    assert report["single_token_letters"] is True
+    assert set(report["letter_token_ids"]) >= {"A", "B", "C"}

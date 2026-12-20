@@ -127,8 +127,22 @@ model load seconds and peak CUDA memory after the first trial and for the sessio
 stay outside the run fingerprint. `notebooks/colab_timing_run.ipynb` runs one uninterrupted
 24-trial smoke scoring in a fresh folder on the free T4. Suite: 72 passed.
 
-Next work, in order: execute the timing notebook and record throughput and memory;
-comprehension checks.
+Comprehension checks (implemented and unit-tested, not yet scored on a model): design
+recorded before scoring (decision log, 2026-12-20). `src/irsa/comprehension.py` builds
+independent-branch lettered items in 11 categories from each trial's decision context,
+with the allocation question removed (`render_context`; decision prompts are byte-identical,
+smoke checksum unchanged). `run --task comprehension` scores the letters with the N-option
+scorer, `comprehension-summary` reports accuracy, Wilson and base-bootstrap intervals,
+chance, letter distributions, by-family and by-cell accuracy, and environment access
+violations, and `tokenizer-check --task comprehension` validates boundaries. Pilot-final
+has 13,200 items and pilot-initial 12,600; zero boundary violations, letters A–E are tokens
+32–36. All ten families are covered (task_rules uses its two-option HIGH/LOW space). Mock
+end-to-end run: 264 smoke items, 0 failures, 0 access violations, near-chance accuracy as
+expected. `notebooks/colab_comprehension.ipynb` scores smoke-final, then the pilot-final
+development split, on the free T4. Suite: 86 passed.
+
+Next work, in order: run the comprehension notebook and assess G3 against the preliminary
+targets; the timing notebook is optional (runs now record timing automatically).
 The experimental protocol records current generation and splitting decisions.
 Model/run YAML configs, memory reassignment, independent wrapper templates, tokenisation balance,
 memory-order augmentation and crash-consistent transactions remain incomplete.

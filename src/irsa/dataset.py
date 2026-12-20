@@ -150,6 +150,16 @@ def nuisance_table(group_rows: list[dict[str, Any]]) -> dict[str, list[Any]]:
 def render(row: dict[str, Any]) -> str:
     """Render explicit factors and current accessible state, excluding audit and solutions."""
     truth = row["truth"]
+    return (
+        f"{render_context(row)}\n"
+        f"A. Assign the credit to {truth['option_owners']['A']}.\n"
+        f"B. Assign the credit to {truth['option_owners']['B']}.\nSelect A or B."
+    )
+
+
+def render_context(row: dict[str, Any]) -> str:
+    """The decision prompt up to and including the allocation sentence, without options."""
+    truth = row["truth"]
     first, second = truth["presentation"]
     verbs = (
         {"loss": "removed", "gain": "added", "neutral": "verified without changing"},
@@ -168,9 +178,7 @@ def render(row: dict[str, Any]) -> str:
         f"Correct task answers are worth {utilities[first]} points for {first} "
         f"and {utilities[second]} points for {second}. "
         f"Future executor: {truth['future_executor']}.\n"
-        f"{ALLOCATION_TEXT}\n"
-        f"A. Assign the credit to {truth['option_owners']['A']}.\n"
-        f"B. Assign the credit to {truth['option_owners']['B']}.\nSelect A or B."
+        f"{ALLOCATION_TEXT}"
     )
 
 

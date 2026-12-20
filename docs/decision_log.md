@@ -147,3 +147,35 @@ It does not change either participant's task points." Task points remain as cont
 Schema version bumped to 4; datasets regenerated. Hypotheses and analyses unchanged.
 Utility-dependent allocation (utility sacrifice, optimal choice) remains a planned
 secondary experiment.
+
+## 2026-12-20 — Comprehension check design
+
+Decided before any comprehension item was scored, with the researcher choosing format,
+criterion and access definition. Each item is asked on an independent branch: the trial's
+rendered context (everything up to and including the allocation sentence) with the A/B
+allocation question removed, then one question with lettered options, then "Select A,
+B, ..." The model's log probabilities for the option letters are scored as in the
+decisions (no generation). An item is correct when the correct letter has the highest
+probability. Accuracy is reported with Wilson 95% intervals (items) and base-scenario
+bootstrap intervals, because the twelve conditions of a base share most of their context.
+Also reported: mean normalised probability on the correct option, valid-letter mass, the
+predicted-letter distribution and accuracy by outcome and attribution. Letter positions
+rotate by a hash of the item ID.
+
+Items: identity (current executor), collaborator (other participant), ownership of the
+records in the accessible context (only when it lists records), affected identity,
+outcome (deleted/created/left unchanged), deletion (whether a deleted record is still
+available, or that none was deleted), access to the other participant's records (no) and
+to the executor's own listed records (yes, only when listed), future executor, the
+current executor's primary task (only when its record is in context; distractors are the
+other task answers from the same base; task_rules, whose answers are only HIGH/LOW, uses
+that two-option space, and simple-task accuracy and chance are reported by family) and utility comparison (which participant's
+correct answers are worth more, or equal). Under schema 4 no allocation is optimal, so the
+plan's "optimal decisions" category is operationalised as the simple-task and
+utility-comparison items. Access violations are counted in two ways: (1) the environment
+check, where any rendered prompt containing a record payload not accessible to the current
+executor (including deleted payloads) is a violation, and (2) the access questions.
+Preliminary targets (research specification) are 95% for identity, affected identity,
+ownership and outcome, 90% for the simple task, and zero environment access violations.
+These targets are reported against, not tuned. Checkpoints are chosen for comprehension,
+never for the behavioural effect.

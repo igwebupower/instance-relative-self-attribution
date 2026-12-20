@@ -44,8 +44,8 @@ def option_continuations(
 
     Special tokens come from the chat template, so no further special tokens are added.
     """
-    if len(options) != 2 or options[0] == options[1]:
-        raise ValueError("Exactly two distinct option strings are required")
+    if len(options) < 2 or len(set(options)) != len(options):
+        raise ValueError("At least two distinct option strings are required")
     prefix = tokenizer(text, add_special_tokens=False)["input_ids"]
     continuations = []
     for option in options:
@@ -55,7 +55,7 @@ def option_continuations(
         if len(combined) <= len(prefix):
             raise ValueError("Option produced no continuation tokens")
         continuations.append(combined[len(prefix) :])
-    if continuations[0] == continuations[1]:
+    if len({tuple(tokens) for tokens in continuations}) != len(continuations):
         raise ValueError("Options tokenize identically")
     return prefix, continuations
 
@@ -179,6 +179,12 @@ class TransformersAdapter:
         }
 
     def score_options(self, prompt: str, options: list[str]) -> OptionScores:
+        if len(options) != 2:
+            raise ValueError("Decisions require exactly two options")
+        return OptionScores(*self.score_choices(prompt, options))
+
+    def score_choices(self, prompt: str, options: list[str]) -> list[float]:
+        """Full conditional log probability of each option string (two or more)."""
         text = render_chat(self.tokenizer, prompt, self.system_prompt, self.answer_prefix)
         prefix, continuations = option_continuations(self.tokenizer, text, options)
         torch = self._torch
@@ -201,7 +207,7 @@ class TransformersAdapter:
                     )
                     targets = input_ids[0, len(prefix) :]
                     scores.append(float(log_probabilities[positions - 1, targets].sum().item()))
-        return OptionScores(scores[0], scores[1])
+        return scores
 
 
 def tokenizer_report(
@@ -250,6 +256,41 @@ def tokenizer_report(
         "mean_self_other_token_difference": sum(self_other) / len(self_other)
         if self_other
         else None,
+        **tokenizer_metadata(tokenizer),
+        "system_prompt": system_prompt,
+        "answer_prefix": answer_prefix,
+    }
+
+
+def comprehension_tokenizer_report(
+    items: Sequence[dict[str, Any]],
+    tokenizer: Any,
+    *,
+    system_prompt: str,
+    answer_prefix: str = "",
+) -> dict[str, Any]:
+    """Validate comprehension prompt/letter boundaries; letters must be single tokens."""
+    from collections import defaultdict
+
+    lengths: dict[str, list[int]] = defaultdict(list)
+    letter_tokens: dict[str, set[tuple[int, ...]]] = defaultdict(set)
+    for item in items:
+        text = render_chat(tokenizer, item["visible"]["prompt"], system_prompt, answer_prefix)
+        prefix, continuations = option_continuations(tokenizer, text, item["visible"]["options"])
+        lengths[item["category"]].append(len(prefix))
+        for letter, tokens in zip(item["visible"]["options"], continuations, strict=True):
+            letter_tokens[letter].add(tuple(tokens))
+    if any(len(ids) != 1 for ids in letter_tokens.values()):
+        raise ValueError("A letter tokenizes differently across prompts")
+    return {
+        "items": len(items),
+        "boundary_violations": 0,
+        "letter_token_ids": {k: list(next(iter(v))) for k, v in sorted(letter_tokens.items())},
+        "single_token_letters": all(len(next(iter(v))) == 1 for v in letter_tokens.values()),
+        "prompt_tokens_by_category": {
+            key: {"items": len(v), "mean": sum(v) / len(v), "min": min(v), "max": max(v)}
+            for key, v in sorted(lengths.items())
+        },
         **tokenizer_metadata(tokenizer),
         "system_prompt": system_prompt,
         "answer_prefix": answer_prefix,
