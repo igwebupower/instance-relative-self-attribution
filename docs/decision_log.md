@@ -122,3 +122,16 @@ float32 and both tools refuse bfloat16 on GPUs without it. Device name and CUDA 
 are recorded. GPU and CPU results may differ numerically and are not pooled without a
 check. Code reaches Colab as an uploaded git bundle (no push). The notebook keeps model
 scoring disabled until the system prompt is decided.
+
+## 2026-12-20 — System prompt fixed as empty
+
+Decided before any model inference or outcome: all model runs pass an empty explicit
+system prompt (`--system-prompt ""`), rendered by the pinned template as an empty system
+turn. Rationale: the scenario never tells the model which participant it is, so any
+system text that assigns or implies an identity (the template default naming Qwen, or a
+"You are ..." instruction) would compete with the scenario's identity information that
+the study measures. No neutral-prompt sensitivity condition is planned. Known costs: an
+empty system turn is less typical of Qwen's training distribution and may weaken
+instruction following; comprehension checks and total A/B probability mass will report
+this, and findings describe the model without a deployment persona. This choice is not
+to be revisited after outcomes are seen.

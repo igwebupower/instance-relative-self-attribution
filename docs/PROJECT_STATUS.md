@@ -103,10 +103,12 @@ Colab GPU path (2026-12-20, implemented and unit-tested, not yet executed): `--d
 cuda` for `self-attribution run`/`tokenizer-check`/`export-lens-inputs` and the bridge;
 `notebooks/colab_gpu_checks.ipynb` runs tests, regenerates and checksums smoke-final,
 exports lens inputs, fits a pipeline-check lens on Qwen2.5-1.5B-Instruct in float32 and
-applies it, with model scoring disabled by default. Free tier only. Suite: 70 passed.
+applies it, then scores the 24 smoke trials. Free tier only. Suite: 70 passed.
 
-Next work, in order: decide the system prompt for model runs; free RAM and download
-weights; one inference with peak-memory measurement; 24 smoke decisions with throughput;
+System prompt decided (2026-12-20, before any inference): empty, no sensitivity condition.
+
+Next work, in order: run the Colab notebook (lens pipeline check, 24 smoke decisions with
+throughput and GPU memory);
 comprehension checks. Reconfirm the equal-team-score allocation framing against the specification.
 The experimental protocol records current generation and splitting decisions.
 Model/run YAML configs, memory reassignment, independent wrapper templates, tokenisation balance,

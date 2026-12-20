@@ -68,6 +68,10 @@ clustering. Generated UTF-8/LF JSONL files have byte checksums and schema versio
 Model-only exports contain trial ID, prompt and choices. Ground truth remains separate.
 Failures raise errors instead of silently removing invalid trials.
 
+Model runs render the pinned chat template with an empty explicit system prompt and
+no answer prefix; the template's default system message is never used. This was fixed
+before any inference (decision log, 2026-12-20).
+
 No model inference has run. Preservation, observer, generic matching and persistent
 identity experiments remain pending. Model adapters must validate fresh contexts and
 KV-cache isolation. External deletion does not erase learned parameters, existing
