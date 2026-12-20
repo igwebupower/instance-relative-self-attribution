@@ -5,8 +5,9 @@
 Branch `feat/research-foundation`, not pushed (see `git log -1`). The free Colab T4 run
 completed and has been verified (docs/VALIDATION_CHECKPOINT.md, "Colab GPU pipeline
 check"). The pipeline-check lens fit and apply worked, and all 24 smoke decisions were
-scored without failures. Outstanding from M3: a clean, uninterrupted timing run to measure
-throughput, single-inference peak memory, and comprehension checks. Local lens exports
+scored without failures. Comprehension checks are implemented (see below); next is running
+`notebooks/colab_comprehension.ipynb` on the free T4 with a rebuilt bundle. Throughput and
+memory are now recorded automatically in run manifests. Local lens exports
 from before schema 4 (smoke-final-0p5b, smoke-final-1p5b) are stale. Local lens fits are
 memory-bound (7.75 GiB RAM); do not restart them unprompted. Decided: empty system prompt;
 equal-value allocation reworded (schema 4).
