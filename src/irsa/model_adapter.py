@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import hashlib
+import time
 from collections.abc import Sequence
 from typing import Any
 
@@ -125,6 +126,7 @@ class TransformersAdapter:
         self.system_prompt = system_prompt
         self.answer_prefix = answer_prefix
         torch.manual_seed(0)
+        started = time.perf_counter()
         self.tokenizer = load_tokenizer(model_id, revision)
         self.model = AutoModelForCausalLM.from_pretrained(
             model_id,
@@ -134,6 +136,26 @@ class TransformersAdapter:
         )
         self.model.to(device)
         self.model.eval()
+        if device == "cuda":
+            torch.cuda.synchronize()
+        self.load_seconds = time.perf_counter() - started
+
+    def reset_peak_memory(self) -> None:
+        if self.device == "cuda":
+            self._torch.cuda.reset_peak_memory_stats()
+
+    def resource_usage(self) -> dict[str, Any]:
+        """Measurements kept outside metadata so they never enter the run fingerprint."""
+        cuda = self.device == "cuda"
+        return {
+            "load_seconds": self.load_seconds,
+            "peak_cuda_allocated_bytes": (
+                int(self._torch.cuda.max_memory_allocated()) if cuda else None
+            ),
+            "peak_cuda_reserved_bytes": (
+                int(self._torch.cuda.max_memory_reserved()) if cuda else None
+            ),
+        }
 
     def metadata(self) -> dict[str, Any]:
         return {

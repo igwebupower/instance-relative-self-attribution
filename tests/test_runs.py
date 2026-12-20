@@ -125,6 +125,39 @@ def test_partial_run_recovers_without_repeating_saved_trials(rows, tmp_path):
     assert manifest["completed_trials"] == 24
 
 
+def test_sessions_record_timing_and_resources_outside_fingerprint(rows, tmp_path):
+    class MeasuredAdapter(MockAdapter):
+        def __init__(self):
+            super().__init__()
+            self.resets = 0
+
+        def reset_peak_memory(self):
+            self.resets += 1
+
+        def resource_usage(self):
+            return {"load_seconds": 1.5, "peak_cuda_allocated_bytes": 123}
+
+    directory = tmp_path / "mock-timed"
+    adapter = MeasuredAdapter()
+    first = execute(rows, directory, adapter, split="development", design="matched_final")
+    assert adapter.resets == 1
+    (session,) = first["sessions"]
+    assert session["resumed"] is False and session["scored_trials"] == 24
+    timing = session["timing"]
+    assert timing["steady_trials"] == 23
+    assert timing["first_trial_seconds"] >= 0 and timing["steady_trials_per_second"] > 0
+    assert session["first_trial_resources"]["peak_cuda_allocated_bytes"] == 123
+    assert "sessions" not in first["config"]
+    resumed = execute(
+        rows, directory, MockAdapter(), split="development", design="matched_final", resume=True
+    )
+    assert resumed["fingerprint"] == first["fingerprint"]
+    assert [s["resumed"] for s in resumed["sessions"]] == [False, True]
+    second = resumed["sessions"][1]
+    assert second["scored_trials"] == 0 and second["timing"]["first_trial_seconds"] is None
+    assert second["session_resources"] is None
+
+
 def test_resume_rejects_altered_manifest_without_rewriting_it(rows, tmp_path):
     directory = tmp_path / "altered-manifest"
     execute(rows, directory, MockAdapter(), split="development", design="matched_final")

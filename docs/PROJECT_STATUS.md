@@ -121,7 +121,13 @@ System prompt decided (2026-12-20, before any inference): empty, no sensitivity 
 Colab GPU run executed (2026-12-20): pipeline-check lens fit/apply and 24 smoke decisions
 on a free T4; see VALIDATION_CHECKPOINT.md. These are plumbing checks, not findings.
 
-Next work, in order: uninterrupted timing run for throughput and single-inference memory;
+Run timing (implemented and unit-tested, not yet executed on a GPU): each `run` invocation
+appends a session to the manifest with per-trial latency (first trial apart as warm-up),
+model load seconds and peak CUDA memory after the first trial and for the session. These
+stay outside the run fingerprint. `notebooks/colab_timing_run.ipynb` runs one uninterrupted
+24-trial smoke scoring in a fresh folder on the free T4. Suite: 72 passed.
+
+Next work, in order: execute the timing notebook and record throughput and memory;
 comprehension checks.
 The experimental protocol records current generation and splitting decisions.
 Model/run YAML configs, memory reassignment, independent wrapper templates, tokenisation balance,

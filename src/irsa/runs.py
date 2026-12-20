@@ -7,8 +7,10 @@ import json
 import math
 import os
 import platform
+import statistics
 import subprocess
 import tempfile
+import time
 from dataclasses import asdict
 from datetime import UTC, datetime
 from importlib.metadata import PackageNotFoundError, version
@@ -113,6 +115,25 @@ def load_responses(directory: Path) -> list[dict[str, Any]]:
     ]
 
 
+def resource_usage(adapter: ScoringAdapter) -> dict[str, Any] | None:
+    usage = getattr(adapter, "resource_usage", None)
+    return None if usage is None else usage()
+
+
+def timing_summary(latencies: list[float]) -> dict[str, float | int | None]:
+    """Per-trial scoring latency. The first trial includes warm-up and is reported apart."""
+    steady = latencies[1:]
+    return {
+        "scoring_seconds_total": sum(latencies),
+        "first_trial_seconds": latencies[0] if latencies else None,
+        "steady_trials": len(steady),
+        "steady_median_seconds": statistics.median(steady) if steady else None,
+        "steady_mean_seconds": statistics.fmean(steady) if steady else None,
+        "steady_max_seconds": max(steady) if steady else None,
+        "steady_trials_per_second": len(steady) / sum(steady) if steady and sum(steady) else None,
+    }
+
+
 def execute(
     rows: list[dict[str, Any]],
     directory: Path,
@@ -197,6 +218,12 @@ def execute(
                 raise ValueError("Stored response filename does not match its trial")
             if record["status"] == "completed":
                 OptionScores(**record["scores"])
+        session_started = datetime.now(UTC).isoformat()
+        latencies: list[float] = []
+        first_trial_resources: dict[str, Any] | None = None
+        reset_peak = getattr(adapter, "reset_peak_memory", None)
+        if reset_peak is not None:
+            reset_peak()
         for row in selected:
             path = directory / "responses" / f"{digest(row['trial_id'])}.json"
             previous = json.loads(path.read_text(encoding="utf-8")) if path.exists() else None
@@ -211,15 +238,30 @@ def execute(
                 else previous["previous_attempts"]
                 + [{k: v for k, v in previous.items() if k != "previous_attempts"}],
             }
+            started = time.perf_counter()
             try:
                 # Only visible prompt and choice strings are passed to the adapter.
                 result = adapter.score_options(row["visible"]["prompt"], row["visible"]["options"])
                 record.update(status="completed", scores=asdict(result))
             except Exception as error:
                 record.update(status="failed", error=str(error), error_type=type(error).__name__)
+            latencies.append(time.perf_counter() - started)
+            if first_trial_resources is None:
+                first_trial_resources = resource_usage(adapter)
             write_json(path, record)
         records = load_responses(directory)
         completed = sum(record["status"] == "completed" for record in records)
+        manifest["sessions"] = manifest.get("sessions", []) + [
+            {
+                "started_at": session_started,
+                "finished_at": datetime.now(UTC).isoformat(),
+                "resumed": resume,
+                "scored_trials": len(latencies),
+                "timing": timing_summary(latencies),
+                "first_trial_resources": first_trial_resources,
+                "session_resources": resource_usage(adapter),
+            }
+        ]
         manifest.update(
             status="completed" if completed == len(selected) else "completed_with_failures",
             completed_trials=completed,
