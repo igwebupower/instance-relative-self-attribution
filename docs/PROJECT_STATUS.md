@@ -5,8 +5,11 @@
 Branch `feat/research-foundation`, not pushed (see `git log -1`). The free Colab T4 run
 completed and has been verified (docs/VALIDATION_CHECKPOINT.md, "Colab GPU pipeline
 check"). The pipeline-check lens fit and apply worked, and all 24 smoke decisions were
-scored without failures. Comprehension checks are implemented (see below); next is running
-`notebooks/colab_comprehension.ipynb` on the free T4 with a rebuilt bundle. Throughput and
+scored without failures. Comprehension was scored on the T4 (smoke-final and the pilot-final
+development split; docs/VALIDATION_CHECKPOINT.md, "Comprehension scoring on Colab T4"):
+identity, ownership and simple-task targets met; affected and outcome (0.683 each) did not
+meet 95%. Three item-wording issues were found after scoring and are recorded, not fixed.
+G3 is open, awaiting the owner's decision on item revision. Throughput and
 memory are now recorded automatically in run manifests. Local lens exports
 from before schema 4 (smoke-final-0p5b, smoke-final-1p5b) are stale. Local lens fits are
 memory-bound (7.75 GiB RAM); do not restart them unprompted. Decided: empty system prompt;
@@ -128,7 +131,8 @@ model load seconds and peak CUDA memory after the first trial and for the sessio
 stay outside the run fingerprint. `notebooks/colab_timing_run.ipynb` runs one uninterrupted
 24-trial smoke scoring in a fresh folder on the free T4. Suite: 72 passed.
 
-Comprehension checks (implemented and unit-tested, not yet scored on a model): design
+Comprehension checks (implemented, unit-tested and scored on Qwen2.5-1.5B-Instruct on a T4;
+results in docs/VALIDATION_CHECKPOINT.md): design
 recorded before scoring (decision log, 2026-12-20). `src/irsa/comprehension.py` builds
 independent-branch lettered items in 11 categories from each trial's decision context,
 with the allocation question removed (`render_context`; decision prompts are byte-identical,
@@ -142,8 +146,9 @@ end-to-end run: 264 smoke items, 0 failures, 0 access violations, near-chance ac
 expected. `notebooks/colab_comprehension.ipynb` scores smoke-final, then the pilot-final
 development split, on the free T4. Suite: 86 passed.
 
-Next work, in order: run the comprehension notebook and assess G3 against the preliminary
-targets; the timing notebook is optional (runs now record timing automatically).
+Next work, in order: owner decides on G3 and on revising the deletion, gain-outcome and
+future-executor item wording (any revision is post hoc and must be logged and evaluated on
+fresh data); the timing notebook is optional (runs now record timing automatically).
 The experimental protocol records current generation and splitting decisions.
 Model/run YAML configs, memory reassignment, independent wrapper templates, tokenisation balance,
 memory-order augmentation and crash-consistent transactions remain incomplete.

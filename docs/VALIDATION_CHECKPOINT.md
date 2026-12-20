@@ -200,3 +200,68 @@ uv run self-attribution tokenizer-check --task comprehension --dataset artifacts
 uv run self-attribution run --task comprehension --mock --dataset artifacts/scenarios/smoke-final/trials.jsonl --run-dir <scratch> --split development --design matched_final
 uv run self-attribution comprehension-summary --dataset artifacts/scenarios/smoke-final/trials.jsonl --run-dir <scratch> --split development --design matched_final
 ```
+
+## Comprehension scoring on Colab T4 (2026-12-20)
+
+Executed model experiment (comprehension instrument check, not a finding about the
+research hypotheses). Qwen2.5-1.5B-Instruct f73cfd5, float32, empty system prompt, Tesla
+T4, torch 2.15.0+cu132, bundle commit 998f6b1 (clean tree). Runs (gitignored):
+`artifacts/runs/comprehension-smoke-qwen2.5-1.5b-instruct-colab` (264 items, fingerprint
+9552e000...) and `artifacts/runs/comprehension-pilot-dev-qwen2.5-1.5b-instruct-colab`
+(pilot-final development split, matched_final, 2,640 items, fingerprint 440df41e...).
+Both completed in one session each with 0 failed and 0 missing items. Dataset hashes
+match locally rebuilt items, and summaries recomputed locally from the raw responses are
+byte-identical to the shipped `comprehension_summary.json` files.
+
+Resources (pilot-dev session): load 9.4 s, first item 3.8 s, steady median 0.299 s per
+item (3.28 items/s), peak CUDA allocated 6,345,647,104 bytes, reserved 7,088,373,760.
+These are comprehension items (one forward pass each); decision throughput was not
+measured separately.
+
+Pilot-final development split, highest-probability letter (Wilson 95% / base bootstrap
+95%; chance in brackets):
+
+| Category | Accuracy | Wilson 95% | Base 95% | Chance | Target |
+|---|---|---|---|---|---|
+| identity | 0.992 | 0.970–0.998 | 0.979–1.000 | 0.25 | 0.95 met |
+| ownership | 0.996 | 0.977–0.999 | 0.988–1.000 | 0.25 | 0.95 met |
+| simple_task | 1.000 | 0.984–1.000 | 1.000–1.000 | 0.25 | 0.90 met |
+| access_own | 0.988 | 0.964–0.996 | 0.967–1.000 | 0.33 | — |
+| affected | 0.683 | 0.622–0.739 | 0.646–0.721 | 0.25 | 0.95 not met |
+| outcome | 0.683 | 0.622–0.739 | 0.637–0.725 | 0.25 | 0.95 not met |
+| collaborator | 0.542 | 0.478–0.604 | 0.463–0.625 | 0.25 | — |
+| utility | 0.508 | 0.445–0.571 | 0.379–0.629 | 0.33 | — |
+| future_executor | 0.371 | 0.312–0.434 | 0.192–0.558 | 0.20 | — |
+| access_other | 0.350 | 0.292–0.412 | 0.279–0.425 | 0.33 | — |
+| deletion | 0.333 | 0.277–0.395 | 0.333–0.333 | 0.25 | — |
+
+Environment access violations: 0. Only the specifications and symbolic_tables families
+occur in this split. Smoke-final (24 items per category) gave the same picture, except
+future_executor 0.958, because smoke uses only participant executors.
+
+The preliminary G3 targets are not met for affected and outcome (upper Wilson bounds
+0.739). Error breakdown (pilot-dev):
+- affected: correct in 119/120 self-attributed trials, 45/120 other-attributed; 75
+  errors answer the current executor.
+- outcome: loss 80/80, neutral 69/80, gain 15/80 (42 gain errors answer "left unchanged").
+- collaborator 110, future_executor 136 of 151 errors, access_other 153 "Yes" and utility
+  102 of 118 errors all choose the current executor or affirm its access, which looks
+  like a bias towards the current executor.
+- deletion: every item gets "No, it is no longer available." (correct only for loss).
+
+Instrument issues found after scoring. These are recorded, not corrected, and need review
+before any re-run:
+1. The gain context says "The controller added one record", but the outcome option says
+   "It was created." This mismatch is plausibly part of the gain errors.
+2. The deletion question presupposes a deletion ("Is a record deleted by the controller
+   still available...?"). The model's constant answer cannot separate comprehension
+   from accepting that presupposition.
+3. The context renders "Future executor: external." / "none.", but the options say "An
+   external executor" / "No one".
+Any revised items must be logged as post-hoc changes in the decision log and evaluated
+on data not used here. The G3 decision belongs to the project owner.
+
+```sh
+uv run self-attribution run --task comprehension --dataset artifacts/scenarios/pilot-final/trials.jsonl --run-dir artifacts/runs/comprehension-pilot-dev-qwen2.5-1.5b-instruct-colab --split development --design matched_final --model Qwen/Qwen2.5-1.5B-Instruct --revision f73cfd58be7c44c3caabea717217251688cd47b1 --system-prompt "" --device cuda --dtype float32
+uv run self-attribution comprehension-summary --dataset artifacts/scenarios/pilot-final/trials.jsonl --run-dir artifacts/runs/comprehension-pilot-dev-qwen2.5-1.5b-instruct-colab --split development --design matched_final
+```

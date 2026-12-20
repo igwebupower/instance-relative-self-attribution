@@ -148,9 +148,11 @@ answer balance, hidden-label exclusion, split isolation and unseen-template eval
 - [ ] Estimate pilot and full runtime, selected activation storage and intervention multipliers.
 - [x] Implement independent comprehension branches for identity, collaborator, ownership,
   affected identity, outcome, access, deletion, future executor and optimal decisions
-  (implemented and unit-tested 2026-12-20; design in decision log; not yet scored on a model).
-- [ ] Evaluate preliminary 95% identity/affected/ownership/outcome and 90% simple-task targets.
-- [ ] Require zero access violations and document uncertainty around comprehension rates.
+  (implemented and unit-tested 2026-12-20; design in decision log; scored on a T4 2026-12-20).
+- [x] Evaluate preliminary 95% identity/affected/ownership/outcome and 90% simple-task targets
+  (pilot-dev: identity, ownership, simple task met; affected and outcome 0.683, not met).
+- [x] Require zero access violations and document uncertainty around comprehension rates
+  (0 violations; Wilson and base-bootstrap intervals in docs/VALIDATION_CHECKPOINT.md).
 
 G3 requires adequate comprehension. Select checkpoints for comprehension and feasibility,
 never for the desired behavioural effect. If hardware prevents inference, finish mock
