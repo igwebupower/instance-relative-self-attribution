@@ -1,5 +1,17 @@
 # Project status
 
+## Resume point (2026-12-20)
+
+Branch `feat/research-foundation` at `fdbf6dd`, clean, not pushed. Waiting on the user
+to run `notebooks/colab_gpu_checks.ipynb` on the free Colab T4 tier (no paid compute),
+uploading `artifacts/colab/irsa.bundle` (rebuild with `git bundle create
+artifacts/colab/irsa.bundle HEAD feat/research-foundation` if commits change). When
+`colab-artifacts.zip` comes back: unpack into `artifacts/`, check lens fit/apply
+metadata and the 24-trial smoke run (failures, A/B probability mass, throughput, GPU
+memory), record verified commands in VALIDATION_CHECKPOINT.md. Decided: empty system
+prompt. Open: reconfirm the "Either allocation has expected team score 10" framing.
+Local lens fits are memory-bound (7.75 GiB RAM); do not restart them unprompted.
+
 Repository recovered from a license-only initial commit. Origin points to
 https://github.com/igwebupower/instance-relative-self-attribution.git.
 
