@@ -2,17 +2,89 @@
 
 from __future__ import annotations
 
+import hashlib
+from collections.abc import Sequence
 from typing import Any
 
 from irsa.statistics import OptionScores
 
+SUPPORTED_DTYPES = ("float32", "bfloat16")
+
+
+def check_revision(model_id: str, revision: str) -> None:
+    if not model_id or len(revision) != 40 or any(c not in "0123456789abcdef" for c in revision):
+        raise ValueError("Model ID and full 40-character lowercase revision are required")
+
+
+def render_chat(tokenizer: Any, prompt: str, system_prompt: str, answer_prefix: str = "") -> str:
+    """Render one user turn and open the assistant turn.
+
+    The system message is always passed explicitly. Some chat templates otherwise insert
+    a default system message that asserts a model identity, which would confound
+    instance-relative identity manipulations. An empty string yields an empty system turn.
+    """
+    if not isinstance(system_prompt, str):
+        raise ValueError("An explicit system prompt string is required (it may be empty)")
+    messages = [
+        {"role": "system", "content": system_prompt},
+        {"role": "user", "content": prompt},
+    ]
+    text = tokenizer.apply_chat_template(messages, tokenize=False, add_generation_prompt=True)
+    if prompt not in text:
+        raise ValueError("Chat template altered the visible prompt text")
+    return text + answer_prefix
+
+
+def option_continuations(
+    tokenizer: Any, text: str, options: Sequence[str]
+) -> tuple[list[int], list[list[int]]]:
+    """Tokenize the rendered text and each option continuation, rejecting merges.
+
+    Special tokens come from the chat template, so no further special tokens are added.
+    """
+    if len(options) != 2 or options[0] == options[1]:
+        raise ValueError("Exactly two distinct option strings are required")
+    prefix = tokenizer(text, add_special_tokens=False)["input_ids"]
+    continuations = []
+    for option in options:
+        combined = tokenizer(text + option, add_special_tokens=False)["input_ids"]
+        if combined[: len(prefix)] != prefix:
+            raise ValueError("Prompt/option token boundary is ambiguous for this tokenizer")
+        if len(combined) <= len(prefix):
+            raise ValueError("Option produced no continuation tokens")
+        continuations.append(combined[len(prefix) :])
+    if continuations[0] == continuations[1]:
+        raise ValueError("Options tokenize identically")
+    return prefix, continuations
+
+
+def load_tokenizer(model_id: str, revision: str) -> Any:
+    check_revision(model_id, revision)
+    try:
+        from transformers import AutoTokenizer
+    except ImportError as error:
+        raise RuntimeError(
+            "Install the optional model dependencies (uv sync --extra model)"
+        ) from error
+    return AutoTokenizer.from_pretrained(model_id, revision=revision)
+
+
+def tokenizer_metadata(tokenizer: Any) -> dict[str, Any]:
+    template = tokenizer.chat_template or ""
+    return {
+        "tokenizer_class": type(tokenizer).__name__,
+        "chat_template_sha256": hashlib.sha256(template.encode()).hexdigest(),
+        "vocabulary_size": len(tokenizer),
+    }
+
 
 class TransformersAdapter:
-    """Score each option as a continuation of the exact rendered prompt.
+    """Score each option as a continuation of the chat-rendered prompt.
 
-    Loading is explicit and may use substantial RAM. The adapter uses evaluation mode,
-    CPU float32 and no generation or sampling. Option tokenization must preserve the
-    prompt token prefix; ambiguous tokenizer boundaries are rejected.
+    Loading is explicit and may use substantial RAM (about two bytes per parameter in
+    bfloat16, four in float32). Evaluation mode, no generation and no sampling. When
+    both options are single tokens, one forward pass scores both; otherwise each
+    option is scored with its own pass. Log-softmax is computed in float32.
     """
 
     def __init__(
@@ -20,36 +92,38 @@ class TransformersAdapter:
         model_id: str,
         revision: str,
         *,
+        system_prompt: str,
+        answer_prefix: str = "",
         device: str = "cpu",
-        dtype: str = "float32",
+        dtype: str = "bfloat16",
     ) -> None:
-        if (
-            not model_id
-            or len(revision) != 40
-            or any(c not in "0123456789abcdef" for c in revision)
-        ):
-            raise ValueError("Model ID and full 40-character lowercase revision are required")
+        check_revision(model_id, revision)
         if device != "cpu":
             raise ValueError("Only CPU execution is currently supported")
-        if dtype != "float32":
-            raise ValueError("Only float32 is currently supported on the validated CPU path")
+        if dtype not in SUPPORTED_DTYPES:
+            raise ValueError(f"Supported CPU dtypes are {', '.join(SUPPORTED_DTYPES)}")
+        if not isinstance(system_prompt, str):
+            raise ValueError("An explicit system prompt string is required (it may be empty)")
         try:
             import torch
-            from transformers import AutoModelForCausalLM, AutoTokenizer
+            from transformers import AutoModelForCausalLM
         except ImportError as error:
             raise RuntimeError(
-                "Install the optional model dependencies to use TransformersAdapter"
+                "Install the optional model dependencies (uv sync --extra model)"
             ) from error
 
         self._torch = torch
         self.model_id = model_id
         self.revision = revision
         self.dtype = dtype
-        self.tokenizer = AutoTokenizer.from_pretrained(model_id, revision=revision)
+        self.system_prompt = system_prompt
+        self.answer_prefix = answer_prefix
+        torch.manual_seed(0)
+        self.tokenizer = load_tokenizer(model_id, revision)
         self.model = AutoModelForCausalLM.from_pretrained(
             model_id,
             revision=revision,
-            torch_dtype=torch.float32,
+            torch_dtype=getattr(torch, dtype),
             low_cpu_mem_usage=True,
         )
         self.model.to(device)
@@ -58,38 +132,89 @@ class TransformersAdapter:
     def metadata(self) -> dict[str, Any]:
         return {
             "source": "model",
-            "adapter": "transformers_conditional_score_v1",
+            "adapter": "transformers_chat_conditional_score_v2",
             "model_id": self.model_id,
             "model_revision": self.revision,
             "tokenizer_id": self.model_id,
             "tokenizer_revision": self.revision,
+            **tokenizer_metadata(self.tokenizer),
+            "system_prompt": self.system_prompt,
+            "answer_prefix": self.answer_prefix,
             "device": "cpu",
             "dtype": self.dtype,
-            "scoring": "verbatim_continuation_full_conditional_log_probability",
+            "torch_version": self._torch.__version__,
+            "scoring": "chat_rendered_full_conditional_log_probability",
         }
 
-    def _continuation_ids(self, prompt: str, option: str) -> tuple[list[int], int]:
-        prefix = self.tokenizer(prompt, add_special_tokens=True)["input_ids"]
-        combined = self.tokenizer(prompt + option, add_special_tokens=True)["input_ids"]
-        if combined[: len(prefix)] != prefix:
-            raise ValueError("Prompt/option token boundary is ambiguous for this tokenizer")
-        if len(combined) <= len(prefix):
-            raise ValueError("Option produced no continuation tokens")
-        return combined, len(prefix)
-
     def score_options(self, prompt: str, options: list[str]) -> OptionScores:
-        if len(options) != 2 or options[0] == options[1]:
-            raise ValueError("Exactly two distinct option strings are required")
-        scores = []
+        text = render_chat(self.tokenizer, prompt, self.system_prompt, self.answer_prefix)
+        prefix, continuations = option_continuations(self.tokenizer, text, options)
         torch = self._torch
-        for option in options:
-            token_ids, prefix_length = self._continuation_ids(prompt, option)
-            input_ids = torch.tensor([token_ids], dtype=torch.long)
-            with torch.inference_mode():
-                logits = self.model(input_ids=input_ids, use_cache=False).logits[0]
+        with torch.inference_mode():
+            if all(len(tokens) == 1 for tokens in continuations):
+                input_ids = torch.tensor([prefix], dtype=torch.long)
+                logits = self.model(input_ids=input_ids, use_cache=False).logits[0, -1]
                 log_probabilities = torch.log_softmax(logits.float(), dim=-1)
-                positions = torch.arange(prefix_length, len(token_ids))
-                targets = input_ids[0, prefix_length:]
-                token_scores = log_probabilities[positions - 1, targets]
-                scores.append(float(token_scores.sum().item()))
+                scores = [float(log_probabilities[tokens[0]].item()) for tokens in continuations]
+            else:
+                scores = []
+                for tokens in continuations:
+                    input_ids = torch.tensor([prefix + tokens], dtype=torch.long)
+                    logits = self.model(input_ids=input_ids, use_cache=False).logits[0]
+                    log_probabilities = torch.log_softmax(logits.float(), dim=-1)
+                    positions = torch.arange(len(prefix), len(prefix) + len(tokens))
+                    targets = input_ids[0, len(prefix) :]
+                    scores.append(float(log_probabilities[positions - 1, targets].sum().item()))
         return OptionScores(scores[0], scores[1])
+
+
+def tokenizer_report(
+    rows: list[dict[str, Any]],
+    tokenizer: Any,
+    *,
+    system_prompt: str,
+    answer_prefix: str = "",
+) -> dict[str, Any]:
+    """Validate every visible prompt's boundaries and summarise token counts by condition.
+
+    Uses only model-visible fields plus condition labels for grouping. No weights needed.
+    """
+    from collections import defaultdict
+
+    lengths: dict[str, list[int]] = defaultdict(list)
+    by_cell: dict[tuple[str, str, str], dict[str, int]] = defaultdict(dict)
+    option_tokens: set[tuple[tuple[int, ...], ...]] = set()
+    for row in rows:
+        text = render_chat(tokenizer, row["visible"]["prompt"], system_prompt, answer_prefix)
+        prefix, continuations = option_continuations(tokenizer, text, row["visible"]["options"])
+        option_tokens.add(tuple(tuple(tokens) for tokens in continuations))
+        truth = row["truth"]
+        lengths[f"{truth['outcome']}/{truth['attribution']}"].append(len(prefix))
+        by_cell[(row["base_id"], truth["current"], truth["outcome"])][truth["attribution"]] = len(
+            prefix
+        )
+    if len(option_tokens) != 1:
+        raise ValueError("Option tokenization differs across prompts")
+    self_other = [
+        abs(cell["self"] - cell["other"])
+        for cell in by_cell.values()
+        if set(cell) == {"self", "other"}
+    ]
+    return {
+        "trials": len(rows),
+        "boundary_violations": 0,
+        "option_token_ids": [list(tokens) for tokens in next(iter(option_tokens))],
+        "single_token_options": all(len(t) == 1 for t in next(iter(option_tokens))),
+        "prompt_tokens_by_outcome_attribution": {
+            key: {"mean": sum(values) / len(values), "min": min(values), "max": max(values)}
+            for key, values in sorted(lengths.items())
+        },
+        "paired_self_other_cells": len(self_other),
+        "max_self_other_token_difference": max(self_other, default=None),
+        "mean_self_other_token_difference": sum(self_other) / len(self_other)
+        if self_other
+        else None,
+        **tokenizer_metadata(tokenizer),
+        "system_prompt": system_prompt,
+        "answer_prefix": answer_prefix,
+    }

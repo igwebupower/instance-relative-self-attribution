@@ -137,11 +137,12 @@ answer balance, hidden-label exclusion, split isolation and unseen-template eval
 - [ ] Start feasibility with Qwen2.5-1.5B-Instruct; do not treat Qwen2.5-3B base as an instruction-tuned primary candidate. Verify an instruct 3B variant and its license before comparison.
 - [ ] Keep 7B and other-family models as replication candidates subject to hardware.
 - [ ] Implement native Transformers/PyTorch adapter on CPU and supported accelerators.
+  - [x] CPU adapter with bfloat16/float32, chat rendering and `run --model` (accelerators pending).
 - [ ] Pin model and tokenizer revisions and record device and numerical precision.
-- [ ] Validate chat rendering, token IDs, contextual answer boundaries and option mapping.
-- [ ] Score full conditional log probabilities, including multi-token options.
+- [x] Validate chat rendering, token IDs, contextual answer boundaries and option mapping.
+- [x] Score full conditional log probabilities, including multi-token options.
 - [ ] Record raw option scores, valid-choice mass, outside mass, entropy and current/other mapping.
-- [ ] Disable dropout and sampling for primary inference.
+- [x] Disable dropout and sampling for primary inference.
 - [ ] Run one inference and measure peak memory before larger runs.
 - [ ] Run 24 smoke decisions and measure throughput.
 - [ ] Estimate pilot and full runtime, selected activation storage and intervention multipliers.

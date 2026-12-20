@@ -71,15 +71,24 @@ and maximum pairwise Cramér's V of 0.408–0.447. Suite: 62 tests passed; Ruff 
 A 24-trial mock smoke run, analysis and report completed on the new data. See
 docs/VALIDATION_CHECKPOINT.md. No model inference was run.
 
-A pinned Transformers option scorer exists in src/irsa/model_adapter.py (commit
-bd58137). It is not wired into the CLI, applies no chat template or answer cue, and
-supports only CPU float32 (about 6 GB for the 1.5B model). It has not been executed
-against real weights; torch and transformers are not installed in the environment.
+Model-integration checkpoint (2026-12-20): `uv sync --locked --extra model` installed
+torch 2.15.0+cpu and transformers 4.57.6 (650 MB site-packages, 474 MB torch). Only
+the pinned Qwen2.5-1.5B-Instruct tokenizer files (11 MB) were downloaded; no weights.
+The adapter now renders the chat template with an explicit, recorded system prompt
+(the Qwen template otherwise inserts "You are Qwen, created by Alibaba Cloud...", an
+identity claim that would confound instance-identity manipulations), validates token
+boundaries, supports CPU bfloat16 or float32, scores single-token options with one
+forward pass, and is reachable through `run --model`. `tokenizer-check` validated all
+2,448 smoke and pilot prompts with an empty system prompt: zero boundary violations,
+options A/B are token IDs 32/33. Matched-final self/other prompts have identical token
+counts; matched-initial self-loss prompts are about 55 tokens shorter and self-gain about
+56 longer than their other-attribution counterparts, a length confound inherent to that
+design. Suite: 66 passed; Ruff passed. Free RAM at check was 1.49 of 7.75 GiB, below
+what bfloat16 1.5B inference needs (about 3.5–4 GB), so inference was not attempted.
 
-Next work, in order: chat-templated scoring with token-boundary validation and a
-reduced-precision CPU path wired into `run`; reassess free RAM and run one inference
-with peak-memory measurement; 24 smoke decisions with throughput; comprehension checks.
-Reconfirm the equal-team-score allocation framing against the specification.
+Next work, in order: decide the system prompt for model runs; free RAM and download
+weights; one inference with peak-memory measurement; 24 smoke decisions with throughput;
+comprehension checks. Reconfirm the equal-team-score allocation framing against the specification.
 The experimental protocol records current generation and splitting decisions.
 Model/run YAML configs, memory reassignment, independent wrapper templates, tokenisation balance,
 memory-order augmentation and crash-consistent transactions remain incomplete.

@@ -7,6 +7,7 @@ import json
 import platform
 import sys
 from pathlib import Path
+from typing import Any
 
 from irsa.analysis import analyse_run
 from irsa.config import GenerationConfig
@@ -28,10 +29,15 @@ def main() -> None:
     dataset.add_argument("--seed", type=int)
     dataset.add_argument("--output", type=Path)
     dataset.add_argument("--design", choices=("matched_initial", "matched_final"))
-    run = commands.add_parser("run", help="Execute explicitly labelled CPU mock integration trials")
+    run = commands.add_parser(
+        "run", help="Execute trials with the labelled mock fixture or a pinned CPU model"
+    )
     run.add_argument("--dataset", type=Path, required=True)
     run.add_argument("--run-dir", type=Path, required=True)
-    run.add_argument("--mock", action="store_true", required=True)
+    source = run.add_mutually_exclusive_group(required=True)
+    source.add_argument("--mock", action="store_true", help="Deterministic non-empirical fixture")
+    source.add_argument("--model", help="Hugging Face model ID; requires --revision")
+    add_model_arguments(run)
     run.add_argument("--split", required=True)
     run.add_argument("--design", choices=("matched_initial", "matched_final"), required=True)
     run.add_argument("--seed", type=int, default=1729)
@@ -46,6 +52,13 @@ def main() -> None:
     analysis.add_argument("--resamples", type=int, default=2000)
     report = commands.add_parser("report")
     report.add_argument("--run-dir", type=Path, required=True)
+    tokenizer = commands.add_parser(
+        "tokenizer-check", help="Validate prompt/option token boundaries without weights"
+    )
+    tokenizer.add_argument("--dataset", type=Path, required=True)
+    tokenizer.add_argument("--model", required=True)
+    tokenizer.add_argument("--output", type=Path)
+    add_model_arguments(tokenizer)
     commands.add_parser("environment", aliases=["doctor"])
     args = parser.parse_args()
     try:
@@ -78,7 +91,7 @@ def main() -> None:
             result = execute(
                 rows,
                 args.run_dir,
-                MockAdapter(args.seed),
+                MockAdapter(args.seed) if args.mock else model_adapter(args, parser),
                 split=args.split,
                 design=args.design,
                 seed=args.seed,
@@ -95,13 +108,51 @@ def main() -> None:
                 resamples=args.resamples,
             )
             write_json(args.run_dir / "metrics.json", result)
+        elif args.command == "tokenizer-check":
+            from irsa.model_adapter import load_tokenizer, tokenizer_report
+
+            if args.revision is None or args.system_prompt is None:
+                parser.error("tokenizer-check requires --revision and --system-prompt")
+            result = tokenizer_report(
+                read_dataset(args.dataset),
+                load_tokenizer(args.model, args.revision),
+                system_prompt=args.system_prompt,
+                answer_prefix=args.answer_prefix,
+            )
+            result.update(model_id=args.model, model_revision=args.revision)
+            if args.output is not None:
+                write_json(args.output, result)
         elif args.command == "report":
             result = render_report(args.run_dir)
         else:
             result = {"python": platform.python_version(), "platform": platform.platform()}
-    except (ValueError, OSError, KeyError, TypeError) as error:
+    except (ValueError, OSError, KeyError, TypeError, RuntimeError) as error:
         parser.error(str(error))
     print(json.dumps(result, indent=2))
+
+
+def add_model_arguments(command: argparse.ArgumentParser) -> None:
+    command.add_argument("--revision", help="Full 40-character model repository commit")
+    command.add_argument(
+        "--system-prompt",
+        help="Explicit system message (may be empty); never the template default",
+    )
+    command.add_argument("--answer-prefix", default="")
+    command.add_argument("--dtype", choices=("bfloat16", "float32"), default="bfloat16")
+
+
+def model_adapter(args: argparse.Namespace, parser: argparse.ArgumentParser) -> Any:
+    if args.revision is None or args.system_prompt is None:
+        parser.error("Model runs require --revision and --system-prompt")
+    from irsa.model_adapter import TransformersAdapter
+
+    return TransformersAdapter(
+        args.model,
+        args.revision,
+        system_prompt=args.system_prompt,
+        answer_prefix=args.answer_prefix,
+        dtype=args.dtype,
+    )
 
 
 def read_dataset(path: Path) -> list[dict]:

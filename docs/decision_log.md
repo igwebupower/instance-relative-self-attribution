@@ -89,3 +89,16 @@ template or answer cue and allows only float32; the prompt states equal team sco
 either allocation while listing unequal task utilities (documented protocol choice, to be
 reconfirmed against the specification); the record changed by loss and gain differs
 between the two matching designs; prompt length differs by outcome wording.
+
+## 2026-12-20 — Chat-rendered scoring and explicit system prompt
+
+The pinned Qwen chat template inserts a default system message asserting the model is
+Qwen when none is supplied. Because the experiment manipulates which instance identity
+the model occupies, model runs must pass the system prompt explicitly and record it in
+run metadata; the template default is never used silently. Which system prompt to use
+(empty, or a neutral instruction) is a scientific choice still to be made before any
+inference, and must be fixed before outcomes are seen. Options are scored as the first
+assistant tokens after the chat template, with no extra answer prefix by default.
+Matched-initial designs carry a within-group prompt-length difference between self and
+other attribution (about 55 tokens); matched-final designs do not. Record this as a
+design limitation; do not alter hypotheses.

@@ -103,3 +103,20 @@ Suite: 62 passed. Ruff lint and formatting passed. Mock run: 24 completed, zero 
 two complete scenario clusters, fingerprint
 9d3848109fbd0ec86af9446883d4fa7d7980de8bf763d8ee3655e4da4b76f3de. These are mock fixtures
 and provide no empirical model finding. No model inference was run.
+
+## Tokenizer validation checkpoint (2026-12-20)
+
+Tokenizer-only validation with Qwen/Qwen2.5-1.5B-Instruct at revision
+f73cfd58be7c44c3caabea717217251688cd47b1 and an empty explicit system prompt:
+
+```sh
+uv sync --locked --extra model
+uv run self-attribution tokenizer-check --dataset artifacts/scenarios/pilot-final/trials.jsonl --model Qwen/Qwen2.5-1.5B-Instruct --revision f73cfd58be7c44c3caabea717217251688cd47b1 --system-prompt "" --output artifacts/validation/tokenizer-pilot-final.json
+```
+
+The same command ran for smoke-final, smoke-initial and pilot-initial. All 2,448 prompts
+passed boundary validation; options A and B are single tokens 32 and 33. Mean prompt
+lengths are about 213–215 tokens (matched-final) and 158–269 tokens (matched-initial,
+varying with self-loss and self-gain). Maximum within-group self/other token difference
+is 0 for matched-final and 61 for matched-initial. Reports are under artifacts/validation/.
+No weights were downloaded and no inference was run. Suite: 66 passed; Ruff passed.
