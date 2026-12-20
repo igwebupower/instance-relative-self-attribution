@@ -59,6 +59,15 @@ def main() -> None:
     tokenizer.add_argument("--model", required=True)
     tokenizer.add_argument("--output", type=Path)
     add_model_arguments(tokenizer)
+    lens = commands.add_parser(
+        "export-lens-inputs", help="Write chat-rendered text and token positions for jlens"
+    )
+    lens.add_argument("--dataset", type=Path, required=True)
+    lens.add_argument("--model", required=True)
+    lens.add_argument("--split", required=True)
+    lens.add_argument("--design", choices=("matched_initial", "matched_final"), required=True)
+    lens.add_argument("--output", type=Path, required=True, help="Directory to create")
+    add_model_arguments(lens)
     commands.add_parser("environment", aliases=["doctor"])
     args = parser.parse_args()
     try:
@@ -122,6 +131,34 @@ def main() -> None:
             result.update(model_id=args.model, model_revision=args.revision)
             if args.output is not None:
                 write_json(args.output, result)
+        elif args.command == "export-lens-inputs":
+            from irsa.lens_export import export_lens_inputs
+            from irsa.model_adapter import load_tokenizer
+
+            if args.revision is None or args.system_prompt is None:
+                parser.error("export-lens-inputs requires --revision and --system-prompt")
+            records, manifest = export_lens_inputs(
+                read_dataset(args.dataset),
+                load_tokenizer(args.model, args.revision),
+                split=args.split,
+                design=args.design,
+                system_prompt=args.system_prompt,
+                answer_prefix=args.answer_prefix,
+            )
+            from irsa.dataset import digest
+
+            args.output.mkdir(parents=True, exist_ok=False)
+            payload = "".join(json.dumps(r, sort_keys=True) + "\n" for r in records)
+            (args.output / "lens_inputs.jsonl").write_text(payload, encoding="utf-8", newline="\n")
+            manifest.update(
+                model_id=args.model,
+                model_revision=args.revision,
+                dataset=str(args.dataset),
+                dataset_hash=digest(read_dataset(args.dataset)),
+                records_hash=digest(records),
+            )
+            write_json(args.output / "manifest.json", manifest)
+            result = manifest
         elif args.command == "report":
             result = render_report(args.run_dir)
         else:

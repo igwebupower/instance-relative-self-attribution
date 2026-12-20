@@ -211,7 +211,9 @@ G5 requires evidence beyond probe accuracy and a frozen candidate-selection proc
 - [ ] Define near-zero denominator handling before reporting normalised recovery.
 - [ ] Test identity, ownership, outcome, unrelated-task and language-performance specificity.
 - [ ] Implement intervene CLI and tests for no-op integrity and restored hooks.
-- [ ] Verify original Jacobian Lens/J-Space publication, repository, license and revisions.
+- [x] Verify original Jacobian Lens/J-Space publication, repository, license and revisions.
+  Repository, commit and license verified (docs/jacobian_lens.md); paper not yet read in full.
+- [x] Separate jlens environment, export step and token-aligned bridge (fit/apply not yet completed).
 - [ ] Establish architecture support, available lenses and training requirements.
 - [ ] Reproduce an original example before experimental integration.
 - [ ] Evaluate candidate coefficients for selectivity, generalisation, sparsity and stability.

@@ -86,6 +86,19 @@ counts; matched-initial self-loss prompts are about 55 tokens shorter and self-g
 design. Suite: 66 passed; Ruff passed. Free RAM at check was 1.49 of 7.75 GiB, below
 what bfloat16 1.5B inference needs (about 3.5–4 GB), so inference was not attempted.
 
+Jacobian lens checkpoint (2026-12-20): the local clone of anthropics/jacobian-lens
+(commit 581d398, Apache-2.0) runs in its own locked environment (transformers 5.9.0,
+torch 2.12.0); its 32 tests passed. This project adds `export-lens-inputs` (chat-rendered
+text, exact token IDs and current-identity, affected-identity and decision positions,
+with no ground truth) and `scripts/jlens_bridge.py fit|apply`, which runs in the jlens
+environment and rejects any token-ID mismatch. Export validated on the real 0.5B and
+1.5B tokenizers (24 smoke records each). A 2-prompt pipeline-check lens fit on
+Qwen2.5-0.5B-Instruct (bfloat16, 64 tokens, dim_batch 8) was started twice: the first
+run was stopped because of a missing checkpoint directory (fixed); the second was killed
+by the host for low system memory before completing its first prompt (process peak about
+1.8 GB earlier). No lens has been fitted or applied. See docs/jacobian_lens.md.
+Suite: 69 passed; Ruff passed.
+
 Next work, in order: decide the system prompt for model runs; free RAM and download
 weights; one inference with peak-memory measurement; 24 smoke decisions with throughput;
 comprehension checks. Reconfirm the equal-team-score allocation framing against the specification.

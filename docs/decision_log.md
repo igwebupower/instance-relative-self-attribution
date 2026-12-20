@@ -102,3 +102,13 @@ assistant tokens after the chat template, with no extra answer prefix by default
 Matched-initial designs carry a within-group prompt-length difference between self and
 other attribution (about 55 tokens); matched-final designs do not. Record this as a
 design limitation; do not alter hypotheses.
+
+## 2026-12-20 — Jacobian lens in a separate environment
+
+jlens requires transformers >=5.5; this project pins <5. Keep the environments separate
+and exchange files: this project exports model-visible text, token IDs and positions;
+the bridge script runs in the jlens clone's locked environment and stops on any token-ID
+mismatch. Lenses fitted only to test the plumbing are labelled `pipeline_check` and must
+not support findings. No pre-fitted lens exists for the Qwen2.5 models used here.
+Local fitting is memory-bound on current hardware; the first pipeline-check fit was
+killed by the host for low memory before completing.
