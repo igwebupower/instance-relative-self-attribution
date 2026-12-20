@@ -99,6 +99,12 @@ by the host for low system memory before completing its first prompt (process pe
 1.8 GB earlier). No lens has been fitted or applied. See docs/jacobian_lens.md.
 Suite: 69 passed; Ruff passed.
 
+Colab GPU path (2026-12-20, implemented and unit-tested, not yet executed): `--device
+cuda` for `self-attribution run`/`tokenizer-check`/`export-lens-inputs` and the bridge;
+`notebooks/colab_gpu_checks.ipynb` runs tests, regenerates and checksums smoke-final,
+exports lens inputs, fits a pipeline-check lens on Qwen2.5-1.5B-Instruct in float32 and
+applies it, with model scoring disabled by default. Free tier only. Suite: 70 passed.
+
 Next work, in order: decide the system prompt for model runs; free RAM and download
 weights; one inference with peak-memory measurement; 24 smoke decisions with throughput;
 comprehension checks. Reconfirm the equal-team-score allocation framing against the specification.

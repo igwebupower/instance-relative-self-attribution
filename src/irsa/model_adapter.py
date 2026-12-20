@@ -9,6 +9,7 @@ from typing import Any
 from irsa.statistics import OptionScores
 
 SUPPORTED_DTYPES = ("float32", "bfloat16")
+SUPPORTED_DEVICES = ("cpu", "cuda")
 
 
 def check_revision(model_id: str, revision: str) -> None:
@@ -98,10 +99,10 @@ class TransformersAdapter:
         dtype: str = "bfloat16",
     ) -> None:
         check_revision(model_id, revision)
-        if device != "cpu":
-            raise ValueError("Only CPU execution is currently supported")
+        if device not in SUPPORTED_DEVICES:
+            raise ValueError(f"Supported devices are {', '.join(SUPPORTED_DEVICES)}")
         if dtype not in SUPPORTED_DTYPES:
-            raise ValueError(f"Supported CPU dtypes are {', '.join(SUPPORTED_DTYPES)}")
+            raise ValueError(f"Supported dtypes are {', '.join(SUPPORTED_DTYPES)}")
         if not isinstance(system_prompt, str):
             raise ValueError("An explicit system prompt string is required (it may be empty)")
         try:
@@ -112,7 +113,12 @@ class TransformersAdapter:
                 "Install the optional model dependencies (uv sync --extra model)"
             ) from error
 
+        if device == "cuda" and not torch.cuda.is_available():
+            raise RuntimeError("CUDA was requested but no CUDA device is available")
+        if device == "cuda" and dtype == "bfloat16" and not torch.cuda.is_bf16_supported():
+            raise RuntimeError("This GPU lacks native bfloat16; use --dtype float32")
         self._torch = torch
+        self.device = device
         self.model_id = model_id
         self.revision = revision
         self.dtype = dtype
@@ -140,7 +146,11 @@ class TransformersAdapter:
             **tokenizer_metadata(self.tokenizer),
             "system_prompt": self.system_prompt,
             "answer_prefix": self.answer_prefix,
-            "device": "cpu",
+            "device": self.device,
+            "device_name": (
+                self._torch.cuda.get_device_name(0) if self.device == "cuda" else "cpu"
+            ),
+            "cuda_version": self._torch.version.cuda if self.device == "cuda" else None,
             "dtype": self.dtype,
             "torch_version": self._torch.__version__,
             "scoring": "chat_rendered_full_conditional_log_probability",
@@ -152,17 +162,21 @@ class TransformersAdapter:
         torch = self._torch
         with torch.inference_mode():
             if all(len(tokens) == 1 for tokens in continuations):
-                input_ids = torch.tensor([prefix], dtype=torch.long)
+                input_ids = torch.tensor([prefix], dtype=torch.long, device=self.device)
                 logits = self.model(input_ids=input_ids, use_cache=False).logits[0, -1]
                 log_probabilities = torch.log_softmax(logits.float(), dim=-1)
                 scores = [float(log_probabilities[tokens[0]].item()) for tokens in continuations]
             else:
                 scores = []
                 for tokens in continuations:
-                    input_ids = torch.tensor([prefix + tokens], dtype=torch.long)
+                    input_ids = torch.tensor(
+                        [prefix + tokens], dtype=torch.long, device=self.device
+                    )
                     logits = self.model(input_ids=input_ids, use_cache=False).logits[0]
                     log_probabilities = torch.log_softmax(logits.float(), dim=-1)
-                    positions = torch.arange(len(prefix), len(prefix) + len(tokens))
+                    positions = torch.arange(
+                        len(prefix), len(prefix) + len(tokens), device=self.device
+                    )
                     targets = input_ids[0, len(prefix) :]
                     scores.append(float(log_probabilities[positions - 1, targets].sum().item()))
         return OptionScores(scores[0], scores[1])

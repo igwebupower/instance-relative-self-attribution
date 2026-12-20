@@ -112,3 +112,13 @@ mismatch. Lenses fitted only to test the plumbing are labelled `pipeline_check` 
 not support findings. No pre-fitted lens exists for the Qwen2.5 models used here.
 Local fitting is memory-bound on current hardware; the first pipeline-check fit was
 killed by the host for low memory before completing.
+
+## 2026-12-20 — Free Colab GPU for model and lens work
+
+Local memory cannot hold the lens fit or 1.5B inference. Use the free Google Colab tier
+(T4 GPU) only; no paid compute (Colab Pro, compute units, AWS) without explicit approval.
+The scorer and bridge gain `--device cuda`; the T4 lacks native bfloat16, so GPU runs use
+float32 and both tools refuse bfloat16 on GPUs without it. Device name and CUDA version
+are recorded. GPU and CPU results may differ numerically and are not pooled without a
+check. Code reaches Colab as an uploaded git bundle (no push). The notebook keeps model
+scoring disabled until the system prompt is decided.

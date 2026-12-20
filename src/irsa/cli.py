@@ -176,6 +176,7 @@ def add_model_arguments(command: argparse.ArgumentParser) -> None:
     )
     command.add_argument("--answer-prefix", default="")
     command.add_argument("--dtype", choices=("bfloat16", "float32"), default="bfloat16")
+    command.add_argument("--device", choices=("cpu", "cuda"), default="cpu")
 
 
 def model_adapter(args: argparse.Namespace, parser: argparse.ArgumentParser) -> Any:
@@ -189,6 +190,7 @@ def model_adapter(args: argparse.Namespace, parser: argparse.ArgumentParser) -> 
         system_prompt=args.system_prompt,
         answer_prefix=args.answer_prefix,
         dtype=args.dtype,
+        device=args.device,
     )
 
 

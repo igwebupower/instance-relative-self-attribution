@@ -90,8 +90,16 @@ def jlens_source() -> dict[str, Any]:
     }
 
 
-def environment() -> dict[str, Any]:
+def environment(device: str = "cpu") -> dict[str, Any]:
+    import torch
+
     return {
+        "device": device,
+        "device_name": torch.cuda.get_device_name(0) if device == "cuda" else "cpu",
+        "cuda_version": torch.version.cuda if device == "cuda" else None,
+        "peak_cuda_memory_bytes": (
+            int(torch.cuda.max_memory_allocated()) if device == "cuda" else None
+        ),
         "python": platform.python_version(),
         "platform": platform.platform(),
         "torch": version("torch"),
@@ -112,17 +120,23 @@ def atomic_write(path: Path, text: str) -> None:
     os.replace(temporary, path)
 
 
-def load_model(model_id: str, revision: str, dtype: str) -> tuple[Any, Any]:
+def load_model(model_id: str, revision: str, dtype: str, device: str) -> tuple[Any, Any]:
     import jlens
     import torch
     import transformers
 
     check_revision(revision)
+    if device == "cuda" and not torch.cuda.is_available():
+        raise SystemExit("CUDA was requested but no CUDA device is available")
+    if device == "cuda" and dtype == "bfloat16" and not torch.cuda.is_bf16_supported():
+        raise SystemExit("This GPU lacks native bfloat16; use --dtype float32")
     torch.manual_seed(0)
     tokenizer = transformers.AutoTokenizer.from_pretrained(model_id, revision=revision)
     hf_model = transformers.AutoModelForCausalLM.from_pretrained(
         model_id, revision=revision, dtype=getattr(torch, dtype), low_cpu_mem_usage=True
     )
+    hf_model.to(device)
+    hf_model.eval()
     return jlens.from_hf(hf_model, tokenizer), tokenizer
 
 
@@ -136,7 +150,7 @@ def command_fit(args: argparse.Namespace) -> dict[str, Any]:
     args.output.parent.mkdir(parents=True, exist_ok=True)
     jlens.configure_logging()
     start = time.perf_counter()
-    model, _ = load_model(args.model, args.revision, args.dtype)
+    model, _ = load_model(args.model, args.revision, args.dtype, args.device)
     loaded = time.perf_counter()
     prompts = load_wikitext_prompts(args.prompts)
     if len(prompts) != args.prompts:
@@ -170,7 +184,7 @@ def command_fit(args: argparse.Namespace) -> dict[str, Any]:
         "peak_memory_bytes": peak_memory_bytes(),
         "lens_file": str(args.output),
         "lens_sha256": hashlib.sha256(args.output.read_bytes()).hexdigest(),
-        "environment": environment(),
+        "environment": environment(args.device),
         "purpose": args.purpose,
     }
     atomic_write(args.output.with_suffix(".json"), json.dumps(metadata, indent=2))
@@ -200,7 +214,7 @@ def command_apply(args: argparse.Namespace) -> dict[str, Any]:
     if args.limit is not None:
         records = records[: args.limit]
     start = time.perf_counter()
-    model, tokenizer = load_model(args.model, args.revision, args.dtype)
+    model, tokenizer = load_model(args.model, args.revision, args.dtype, args.device)
     lens = jlens.JacobianLens.from_pretrained(str(args.lens))
     layers = lens.source_layers if args.layers is None else args.layers
     output_lines = []
@@ -249,7 +263,7 @@ def command_apply(args: argparse.Namespace) -> dict[str, Any]:
         "seconds": time.perf_counter() - start,
         "peak_memory_bytes": peak_memory_bytes(),
         "output_sha256": hashlib.sha256(payload.encode()).hexdigest(),
-        "environment": environment(),
+        "environment": environment(args.device),
     }
     atomic_write(args.output.with_suffix(".json"), json.dumps(metadata, indent=2))
     return metadata
@@ -263,6 +277,7 @@ def main() -> None:
         command.add_argument("--model", required=True)
         command.add_argument("--revision", required=True)
         command.add_argument("--dtype", choices=("float32", "bfloat16"), default="float32")
+        command.add_argument("--device", choices=("cpu", "cuda"), default="cpu")
     fit = commands.choices["fit"]
     fit.add_argument("--prompts", type=int, required=True)
     fit.add_argument("--max-seq-len", type=int, default=128)

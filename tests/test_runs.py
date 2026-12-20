@@ -245,6 +245,7 @@ def test_scoring_paths_match_direct_log_softmax():
 
     adapter = TransformersAdapter.__new__(TransformersAdapter)
     adapter._torch = torch
+    adapter.device = "cpu"
     adapter.tokenizer = CharTokenizer()
     adapter.model = FixedModel()
     adapter.system_prompt = ""
@@ -258,3 +259,8 @@ def test_scoring_paths_match_direct_log_softmax():
     second = torch.log_softmax(adapter.model.table[ord("A")], dim=-1)
     assert multi.log_a == pytest.approx(float(expected[ord("A")] + second[ord("B")]), rel=1e-5)
     assert multi.log_b == pytest.approx(float(expected[ord("B")]))
+
+
+def test_adapter_rejects_unsupported_device_before_loading():
+    with pytest.raises(ValueError, match="Supported devices"):
+        TransformersAdapter("Qwen/Qwen2.5-0.5B-Instruct", "a" * 40, system_prompt="", device="mps")

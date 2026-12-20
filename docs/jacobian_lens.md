@@ -39,6 +39,13 @@ uv run --project ../Jacobian/jacobian-lens python scripts/jlens_bridge.py fit --
 uv run --project ../Jacobian/jacobian-lens python scripts/jlens_bridge.py apply --model Qwen/Qwen2.5-0.5B-Instruct --revision 7ae557604adf67be50417f59c2c2f167def9a775 --dtype bfloat16 --lens artifacts/lens/qwen2.5-0.5b-pipeline-check/lens.pt --inputs artifacts/lens/smoke-final-0p5b/lens_inputs.jsonl --output artifacts/lens/smoke-final-0p5b/readout-pipeline-check.jsonl
 ```
 
+## Free Colab GPU
+
+`notebooks/colab_gpu_checks.ipynb` runs the same steps on a free Colab T4 with
+`--device cuda --dtype float32` (no native bfloat16 on the T4). Create the upload with
+`git bundle create artifacts/colab/irsa.bundle HEAD feat/research-foundation`, upload it
+in the notebook, and unpack the downloaded `colab-artifacts.zip` into `artifacts/`.
+
 ## Named positions
 
 - `current_identity`: last token of the identity after "Current executor: ".
