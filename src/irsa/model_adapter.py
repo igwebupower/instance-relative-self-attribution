@@ -3,13 +3,14 @@
 from __future__ import annotations
 
 import hashlib
+import math
 import time
 from collections.abc import Sequence
 from typing import Any
 
 from irsa.statistics import OptionScores
 
-SUPPORTED_DTYPES = ("float32", "bfloat16")
+SUPPORTED_DTYPES = ("float32", "bfloat16", "float16")
 SUPPORTED_DEVICES = ("cpu", "cuda")
 
 
@@ -84,9 +85,11 @@ class TransformersAdapter:
     """Score each option as a continuation of the chat-rendered prompt.
 
     Loading is explicit and may use substantial RAM (about two bytes per parameter in
-    bfloat16, four in float32). Evaluation mode, no generation and no sampling. When
-    both options are single tokens, one forward pass scores both; otherwise each
-    option is scored with its own pass. Log-softmax is computed in float32.
+    bfloat16 or float16, four in float32). float16 is for GPUs without native bfloat16
+    (such as the T4) and is CUDA-only; non-finite scores raise instead of being stored.
+    Evaluation mode, no generation and no sampling. When all options are single tokens,
+    one forward pass scores them all; otherwise each option is scored with its own pass.
+    Log-softmax is computed in float32.
     """
 
     def __init__(
@@ -104,6 +107,8 @@ class TransformersAdapter:
             raise ValueError(f"Supported devices are {', '.join(SUPPORTED_DEVICES)}")
         if dtype not in SUPPORTED_DTYPES:
             raise ValueError(f"Supported dtypes are {', '.join(SUPPORTED_DTYPES)}")
+        if dtype == "float16" and device != "cuda":
+            raise ValueError("float16 is supported only with --device cuda")
         if not isinstance(system_prompt, str):
             raise ValueError("An explicit system prompt string is required (it may be empty)")
         try:
@@ -207,6 +212,8 @@ class TransformersAdapter:
                     )
                     targets = input_ids[0, len(prefix) :]
                     scores.append(float(log_probabilities[positions - 1, targets].sum().item()))
+        if not all(math.isfinite(score) for score in scores):
+            raise ValueError("Non-finite option scores (possible reduced-precision overflow)")
         return scores
 
 

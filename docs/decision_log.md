@@ -215,3 +215,28 @@ changes the decision prompts and requires regenerating the datasets and a new
 comprehension evaluation on a split not yet used for comprehension. The model is chosen
 for comprehension and feasibility, never for the behavioural effect. Reporting weak
 comprehension as a limitation is used only if all of these steps fail.
+
+## 2026-12-21 — Decision rule step 2: Qwen2.5-3B-Instruct in float16
+
+Item version 2 did not meet G3 on Qwen2.5-1.5B-Instruct on the pilot-final validation
+split (docs/VALIDATION_CHECKPOINT.md). Following the rule recorded on 2026-12-20, the
+same version 2 items are evaluated on Qwen/Qwen2.5-3B-Instruct at revision
+aa8e72537993ba99e69dfaafa59ed015b17504d1 on the same validation split, with the same
+empty system prompt, criterion and targets. The researcher approved this step.
+
+- Precision: float16. The free T4 lacks native bfloat16, and float32 3B weights (about
+  12 GB) would leave little memory headroom. float16 is CUDA-only in the adapter.
+  Log-softmax is computed in float32. Non-finite scores raise, so any overflow shows up
+  as failed items rather than stored values.
+- Tokenizer: same class, chat template SHA-256 (cd8e9439...) and vocabulary as the 1.5B
+  model, so the model-visible prompts and their token counts are identical. Zero boundary
+  violations on all 13,200 pilot-final items.
+- License: the 3B checkpoint is under the Qwen Research License (`qwen-research`, not
+  Apache 2.0), which restricts commercial use. The researcher accepted this for research
+  use.
+- Model choice is for comprehension and feasibility only. If the 3B model meets G3, the
+  study model changes, and the lens fit and all downstream runs must be repeated on it.
+  Lens-fit feasibility on the free T4 is untested for 3B. If it fails G3, rule step 3
+  (scenario-text revision) follows.
+- Validation-split reuse: the split was already used to evaluate version 2 on the 1.5B
+  model. Evaluating a different model on it does not tune the items, which stay frozen.

@@ -224,7 +224,7 @@ def add_model_arguments(command: argparse.ArgumentParser) -> None:
         help="Explicit system message (may be empty); never the template default",
     )
     command.add_argument("--answer-prefix", default="")
-    command.add_argument("--dtype", choices=("bfloat16", "float32"), default="bfloat16")
+    command.add_argument("--dtype", choices=("bfloat16", "float16", "float32"), default="bfloat16")
     command.add_argument("--device", choices=("cpu", "cuda"), default="cpu")
 
 

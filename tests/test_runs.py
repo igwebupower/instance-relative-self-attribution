@@ -299,6 +299,33 @@ def test_adapter_rejects_unsupported_device_before_loading():
         TransformersAdapter("Qwen/Qwen2.5-0.5B-Instruct", "a" * 40, system_prompt="", device="mps")
 
 
+def test_adapter_rejects_float16_on_cpu_before_loading():
+    with pytest.raises(ValueError, match="float16"):
+        TransformersAdapter(
+            "Qwen/Qwen2.5-3B-Instruct", "a" * 40, system_prompt="", device="cpu", dtype="float16"
+        )
+
+
+def test_choice_scoring_rejects_non_finite_scores():
+    torch = pytest.importorskip("torch")
+
+    class OverflowModel:
+        def __call__(self, input_ids, use_cache):
+            logits = torch.zeros(1, input_ids.shape[1], 256)
+            logits[..., 0] = float("inf")
+            return type("Output", (), {"logits": logits})()
+
+    adapter = TransformersAdapter.__new__(TransformersAdapter)
+    adapter._torch = torch
+    adapter.device = "cpu"
+    adapter.tokenizer = CharTokenizer()
+    adapter.model = OverflowModel()
+    adapter.system_prompt = ""
+    adapter.answer_prefix = ""
+    with pytest.raises(ValueError, match="Non-finite"):
+        adapter.score_choices("prompt", ["A", "B", "C"])
+
+
 def test_choice_scoring_matches_direct_log_softmax_for_four_options():
     torch = pytest.importorskip("torch")
 

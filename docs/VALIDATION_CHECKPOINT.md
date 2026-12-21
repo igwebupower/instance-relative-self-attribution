@@ -328,3 +328,17 @@ Error breakdown:
 
 Under the recorded rule, the next step is the same version 2 items on
 Qwen2.5-3B-Instruct in float16 on the validation split (not yet implemented).
+
+## Qwen2.5-3B-Instruct tokenizer validation (2026-12-21)
+
+Tokenizer-only check for decision rule step 2 (Qwen/Qwen2.5-3B-Instruct, aa8e725, empty
+system prompt): 13,200 pilot-final item version 2 items, zero boundary violations, and
+letters A–E are tokens 32–36. Tokenizer class, chat template SHA-256 and vocabulary size
+(151,665) match the 1.5B model, and prompt token counts per category are identical
+(artifacts/validation/comprehension-v2-tokenizer-pilot-final-3b.json). float16 adapter
+support is unit-tested (rejected on CPU; non-finite scores raise). No 3B weights have
+been loaded.
+
+```sh
+uv run self-attribution tokenizer-check --task comprehension --dataset artifacts/scenarios/pilot-final/trials.jsonl --model Qwen/Qwen2.5-3B-Instruct --revision aa8e72537993ba99e69dfaafa59ed015b17504d1 --system-prompt "" --output artifacts/validation/comprehension-v2-tokenizer-pilot-final-3b.json
+```
