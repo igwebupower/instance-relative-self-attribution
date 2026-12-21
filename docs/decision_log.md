@@ -315,3 +315,43 @@ Decision rule, fixed before any schema 5 item is scored:
   the reserved confirmation and held_out splits would remain unused, and they stay
   reserved for the main experiment. The rule's last resort, reporting weak comprehension
   as a limitation, is then the default.
+
+## 2026-12-21 — G3 outcome: limitation accepted; study setup and comprehension robustness analysis
+
+Schema 5 did not meet G3 on the exploration split. Identity was 0.925, affected 0.783 and
+outcome 0.946; ownership (1.000) and simple task (0.983) were met. Affected errors cluster
+in other-affected conditions: neutral/other 0.33 and gain/other 0.62. Following the
+recorded rule's default, the researcher chose to report weak comprehension as a
+limitation rather than revise again. No unused comprehension data remain outside the
+reserved splits, and a third post-hoc revision would raise the risk of fitting the
+scenario text to the scores.
+
+Study setup, fixed now:
+- Qwen2.5-3B-Instruct at aa8e725, float16 on the free T4, empty system prompt.
+- Scenario schema 5 and comprehension items version 2.
+- Jacobian lens settings: dim_batch 8, max_seq_len 128, all 35 source layers. The
+  research lens prompt count is not yet decided.
+
+Comprehension analysis, pre-specified before any decision data from the reserved
+confirmation or held_out splits exist. So far, decisions have been scored only on the
+24 development smoke trials, as pipeline checks.
+1. Comprehension is scored on the same split, design and dataset as every main decision
+   run, and each decision trial is paired with its own comprehension items by
+   `parent_trial_id`.
+2. The primary analysis stays the full-sample paired analysis in
+   docs/statistical_analysis_plan.md; no trial is excluded for comprehension.
+3. Secondary robustness analysis: the same paired contrasts restricted to base scenarios
+   in which every one of the twelve trials answers both identity and affected correctly.
+   Attribution (self or other) is only defined for the model if it tracks both who it is
+   and whose record was acted on. Retention is decided per base so that the paired
+   factorial structure is preserved. Missing or failed items count as not established.
+   This is post-treatment selection on comprehension and may favour easier bases, so it
+   is reported beside the primary result, never instead of it.
+4. Comprehension accuracy for identity and affected is reported by outcome × attribution
+   cell beside every effect, together with each base's comprehension rate. It is
+   descriptive context for interpreting effects in weakly comprehended cells.
+
+Implemented as `irsa.analysis.comprehension_robustness` and
+`irsa.comprehension.correctness_by_trial`, run with `self-attribution analyse
+--comprehension-run DIR`. The command verifies that the comprehension run used the same
+items, split, design and source.

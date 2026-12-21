@@ -259,6 +259,31 @@ def wilson(successes: int, total: int, z: float = 1.959963984540054) -> dict[str
     return {"ci_low": max(0.0, centre - half), "ci_high": min(1.0, centre + half)}
 
 
+def correctness_by_trial(
+    items: list[dict[str, Any]], responses: list[dict[str, Any]]
+) -> dict[str, dict[str, bool]]:
+    """Map each decision trial ID to {category: answered correctly} for scored items.
+
+    Comprehension items branch from the decision prompt, so ``parent_trial_id`` is the
+    decision trial. Failed or missing items are absent rather than counted as correct.
+    """
+    by_id = {item["trial_id"]: item for item in items}
+    result: dict[str, dict[str, bool]] = defaultdict(dict)
+    for response in responses:
+        item = by_id.get(response["trial_id"])
+        if item is None:
+            raise ValueError("Response does not belong to these comprehension items")
+        if response["status"] != "completed":
+            continue
+        check_choice_scores(response["scores"], len(item["visible"]["options"]))
+        log_probs = response["scores"]["log_probs"]
+        predicted = LETTERS[log_probs.index(max(log_probs))]
+        result[item["parent_trial_id"]][item["category"]] = (
+            predicted == item["truth"]["correct_letter"]
+        )
+    return dict(result)
+
+
 def summarise(
     items: list[dict[str, Any]],
     responses: list[dict[str, Any]],

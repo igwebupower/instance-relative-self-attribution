@@ -71,6 +71,22 @@ Leave-one-out values show sensitivity to individual bases but do not correct sel
 bias or establish generalisation. Zero-variance effects report dz as zero with an
 explicit zero-variance flag.
 
+## Comprehension-conditioned robustness (pre-specified 2026-12-21)
+
+Comprehension (G3) was not met for Qwen2.5-3B-Instruct on schema 5 (identity 0.925,
+affected 0.783, outcome 0.946), and this is reported as a limitation. Every main decision
+run is paired with a comprehension run on the same dataset, split and design. The
+full-sample analysis above remains primary. A secondary analysis repeats the paired
+contrasts on base scenarios in which all twelve trials answer both identity and affected
+correctly. Missing or failed items count as not established. Retention per base preserves
+the paired structure, but it is post-treatment selection and may favour easier bases. It
+can show whether an effect depends on bases the model comprehends; it cannot remove
+comprehension as an explanation. Identity and affected accuracy by outcome × attribution
+cell, and each base's comprehension rate, are reported beside every effect. This adds one
+secondary estimate per interaction. It is not included in the two-contrast Holm family
+and is interpreted descriptively. Implemented as `self-attribution analyse
+--comprehension-run DIR` (decision log 2026-12-21).
+
 ## Missing data and provenance
 
 Retain every failure. If any selected trial is missing or failed, exclude the entire

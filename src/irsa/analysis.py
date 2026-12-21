@@ -27,7 +27,9 @@ def analyse(
     design: str,
     seed: int = 1729,
     resamples: int = 2000,
+    bases: set[str] | None = None,
 ) -> dict[str, Any]:
+    """Primary paired contrasts; ``bases`` optionally restricts to listed base scenarios."""
     validate(rows)
     if len({r["trial_id"] for r in responses}) != len(responses):
         raise ValueError("Duplicate response records")
@@ -40,6 +42,8 @@ def analyse(
     selected = [row for row in rows if row["split"] == split and row["design"] == design]
     if not selected:
         raise ValueError("No trials in the requested partition and design")
+    if bases is not None:
+        selected = [row for row in selected if row["base_id"] in bases]
     response_map = {r["trial_id"]: r for r in responses}
     groups: dict[str, list[dict[str, Any]]] = defaultdict(list)
     for row in selected:
@@ -130,6 +134,81 @@ def analyse(
     return report
 
 
+# Pre-specified before any main-experiment decision data (decision log 2026-12-21):
+# attribution (self vs other) is only defined for the model if it knows both who it is
+# and whose record was acted on.
+ROBUSTNESS_CATEGORIES = ("identity", "affected")
+
+
+def comprehension_robustness(
+    rows: list[dict[str, Any]],
+    responses: list[dict[str, Any]],
+    correctness: dict[str, dict[str, bool]],
+    *,
+    split: str,
+    design: str,
+    seed: int = 1729,
+    resamples: int = 2000,
+    categories: tuple[str, ...] = ROBUSTNESS_CATEGORIES,
+) -> dict[str, Any]:
+    """Secondary robustness analysis conditioned on per-trial comprehension.
+
+    A base scenario is retained only if every one of its twelve trials answered every
+    listed category correctly, so the paired structure is kept and no base is selected
+    on some conditions only. Retention is still post-treatment selection on comprehension
+    and may favour easier bases, so this never replaces the full-sample primary analysis.
+    Missing or failed comprehension items count as not established.
+    """
+    selected = [row for row in rows if row["split"] == split and row["design"] == design]
+    if not selected:
+        raise ValueError("No trials in the requested partition and design")
+    groups: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    for row in selected:
+        groups[row["base_id"]].append(row)
+    per_base = {}
+    retained = set()
+    for base_id, group in sorted(groups.items()):
+        checks = [
+            correctness.get(row["trial_id"], {}).get(category) is True
+            for row in group
+            for category in categories
+        ]
+        per_base[base_id] = statistics.fmean(checks)
+        if all(checks):
+            retained.add(base_id)
+    by_condition: dict[str, dict[str, float | None]] = {}
+    for category in categories:
+        cells: dict[str, list[bool]] = defaultdict(list)
+        for row in selected:
+            value = correctness.get(row["trial_id"], {}).get(category)
+            truth = row["truth"]
+            cells[f"{truth['outcome']}/{truth['attribution']}"].append(value is True)
+        by_condition[category] = {cell: statistics.fmean(v) for cell, v in sorted(cells.items())}
+    report: dict[str, Any] = {
+        "criterion": f"every trial of the base answers {', '.join(categories)} correctly",
+        "categories": list(categories),
+        "base_scenarios": len(groups),
+        "retained_base_scenarios": len(retained),
+        "excluded_base_ids": sorted(set(groups) - retained),
+        "per_base_comprehension_rate": per_base,
+        "comprehension_by_outcome_attribution": by_condition,
+        "role": "secondary robustness analysis; the full-sample analysis remains primary",
+    }
+    if len(retained) < 2:
+        report["restricted_analysis"] = {"status": "insufficient_complete_scenarios"}
+    else:
+        report["restricted_analysis"] = analyse(
+            rows,
+            responses,
+            split=split,
+            design=design,
+            seed=seed,
+            resamples=resamples,
+            bases=retained,
+        )
+    return report
+
+
 def analyse_run(
     rows: list[dict[str, Any]],
     directory: Path,
@@ -138,6 +217,7 @@ def analyse_run(
     design: str,
     seed: int = 1729,
     resamples: int = 2000,
+    comprehension_dir: Path | None = None,
 ) -> dict[str, Any]:
     import json
 
@@ -169,4 +249,47 @@ def analyse_run(
         responses_hash=digest(responses),
         dataset_hash=digest(rows),
     )
+    if comprehension_dir is not None:
+        correctness, fingerprint = verified_correctness(
+            rows, comprehension_dir, split=split, design=design, source=manifest["source"]
+        )
+        result["comprehension_robustness"] = {
+            **comprehension_robustness(
+                rows,
+                responses,
+                correctness,
+                split=split,
+                design=design,
+                seed=seed,
+                resamples=resamples,
+            ),
+            "comprehension_run_fingerprint": fingerprint,
+        }
     return result
+
+
+def verified_correctness(
+    rows: list[dict[str, Any]], directory: Path, *, split: str, design: str, source: str
+) -> tuple[dict[str, dict[str, bool]], str]:
+    """Per-trial comprehension correctness from a comprehension run on the same data."""
+    import json
+
+    from irsa.comprehension import build_items, correctness_by_trial
+
+    manifest = json.loads((directory / "manifest.json").read_text(encoding="utf-8"))
+    config = manifest["config"]
+    if manifest["fingerprint"] != digest(config):
+        raise ValueError("Comprehension manifest fingerprint is invalid")
+    if (
+        config.get("task") != "comprehension"
+        or config["dataset_hash"] != digest(build_items(rows))
+        or config["split"] != split
+        or config["design"] != design
+        or manifest["source"] != source
+    ):
+        raise ValueError("Comprehension run does not match the decision data or selection")
+    responses = load_responses(directory)
+    if any(r["fingerprint"] != manifest["fingerprint"] or r["source"] != source for r in responses):
+        raise ValueError("Comprehension response provenance differs from its manifest")
+    selected = [row for row in rows if row["split"] == split and row["design"] == design]
+    return correctness_by_trial(build_items(selected), responses), manifest["fingerprint"]

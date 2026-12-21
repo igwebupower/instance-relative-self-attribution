@@ -64,6 +64,12 @@ def main() -> None:
     analysis.add_argument("--design", choices=("matched_initial", "matched_final"), required=True)
     analysis.add_argument("--seed", type=int, default=1729)
     analysis.add_argument("--resamples", type=int, default=2000)
+    analysis.add_argument(
+        "--comprehension-run",
+        type=Path,
+        help="Comprehension run on the same dataset and split; adds the pre-specified "
+        "comprehension robustness analysis (secondary)",
+    )
     report = commands.add_parser("report")
     report.add_argument("--run-dir", type=Path, required=True)
     tokenizer = commands.add_parser(
@@ -154,6 +160,7 @@ def main() -> None:
                 design=args.design,
                 seed=args.seed,
                 resamples=args.resamples,
+                comprehension_dir=args.comprehension_run,
             )
             write_json(args.run_dir / "metrics.json", result)
         elif args.command == "tokenizer-check":

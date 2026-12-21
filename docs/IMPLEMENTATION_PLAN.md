@@ -159,10 +159,12 @@ answer balance, hidden-label exclusion, split isolation and unseen-template eval
   decision rule recorded before scoring (2026-12-21).
 - [x] Score schema 5 comprehension on the exploration split (3B float16) and apply the rule
   (2026-12-21: identity 0.925, affected 0.783, outcome 0.946 not met; G3 not met).
+- [x] Record the G3 outcome as a limitation, fix the study setup and pre-specify and implement
+  the comprehension-conditioned robustness analysis (2026-12-21).
 - [x] Require zero access violations and document uncertainty around comprehension rates
   (0 violations; Wilson and base-bootstrap intervals in docs/VALIDATION_CHECKPOINT.md).
 
-G3 requires adequate comprehension. Select checkpoints for comprehension and feasibility,
+G3 requires adequate comprehension (not met on 2026-12-21; reported as a limitation with a pre-specified robustness analysis, decision log). Select checkpoints for comprehension and feasibility,
 never for the desired behavioural effect. If hardware prevents inference, finish mock
 integration, analysis and capture/intervention infrastructure independently.
 
