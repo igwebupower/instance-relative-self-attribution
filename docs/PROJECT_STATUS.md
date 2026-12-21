@@ -13,8 +13,9 @@ Item version 2 (post-hoc wording fix and a G3 decision rule fixed in
 advance, decision log 2026-12-20) was scored on the pilot validation split: G3 not met on
 Qwen2.5-1.5B-Instruct (affected 0.783, outcome 0.879, simple task 0.629). Under the
 rule, the next step is Qwen2.5-3B-Instruct in float16 (aa8e725, qwen-research licence):
-implemented and tokenizer-validated; next is running `notebooks/colab_comprehension.ipynb`
-(now set to 3B float16) with a rebuilt bundle. Throughput and
+scored on the validation split: identity, affected and outcome met, but ownership 0.850
+and simple task 0.596 not met, so G3 is not met. The recorded step 3 does not target the
+observed failures, so the next step awaits the owner's decision. Throughput and
 memory are now recorded automatically in run manifests. Local lens exports
 from before schema 4 (smoke-final-0p5b, smoke-final-1p5b) are stale. Local lens fits are
 memory-bound (7.75 GiB RAM); do not restart them unprompted. Decided: empty system prompt;
@@ -151,8 +152,8 @@ end-to-end run: 264 smoke items, 0 failures, 0 access violations, near-chance ac
 expected. `notebooks/colab_comprehension.ipynb` scores smoke-final, then the pilot-final
 development split, on the free T4. Suite: 86 passed.
 
-Next work, in order: score item version 2 on Qwen2.5-3B-Instruct float16 on the validation
-split (decision rule step 2), then apply the rule; the timing notebook is optional (runs now record timing automatically).
+Next work, in order: owner decides how to proceed after 3B (see VALIDATION_CHECKPOINT,
+"Qwen2.5-3B-Instruct comprehension"); the timing notebook is optional (runs now record timing automatically).
 The experimental protocol records current generation and splitting decisions.
 Model/run YAML configs, memory reassignment, independent wrapper templates, tokenisation balance,
 memory-order augmentation and crash-consistent transactions remain incomplete.

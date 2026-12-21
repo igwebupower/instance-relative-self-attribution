@@ -342,3 +342,51 @@ been loaded.
 ```sh
 uv run self-attribution tokenizer-check --task comprehension --dataset artifacts/scenarios/pilot-final/trials.jsonl --model Qwen/Qwen2.5-3B-Instruct --revision aa8e72537993ba99e69dfaafa59ed015b17504d1 --system-prompt "" --output artifacts/validation/comprehension-v2-tokenizer-pilot-final-3b.json
 ```
+
+## Qwen2.5-3B-Instruct comprehension, validation split (2026-12-21)
+
+Executed model experiment (decision rule step 2). Qwen/Qwen2.5-3B-Instruct aa8e725,
+float16, empty system prompt, Tesla T4, bundle commit f46c0ce (clean tree), item
+version 2. Runs (gitignored): `artifacts/runs/comprehension-v2-pilot-val-qwen2.5-3b-instruct-colab`
+(2,640 items, fingerprint bd7852e5...) and `comprehension-v2-smoke-qwen2.5-3b-instruct-colab`
+(pipeline check, 264 items). Both completed in one session each with 0 failed items, so
+float16 produced no non-finite scores. Summaries recomputed locally from the raw
+responses are identical to the shipped ones. Pilot-val session: load 23.4 s, steady
+median 0.103 s per item (9.6 items/s), peak CUDA allocated 6,376,129,024 bytes.
+
+| Category | 3B | Wilson 95% | Base 95% | 1.5B (same items, split) | Target |
+|---|---|---|---|---|---|
+| identity | 0.963 | 0.930–0.980 | 0.921–0.996 | 0.992 | 0.95 met |
+| affected | 0.971 | 0.941–0.986 | 0.938–0.996 | 0.783 | 0.95 met |
+| outcome | 1.000 | 0.984–1.000 | 1.000–1.000 | 0.879 | 0.95 met |
+| ownership | 0.850 | 0.799–0.890 | 0.800–0.892 | 0.971 | 0.95 not met |
+| simple_task | 0.596 | 0.533–0.656 | 0.408–0.792 | 0.629 | 0.90 not met |
+| collaborator | 0.992 | 0.970–0.998 | 0.979–1.000 | 0.504 | — |
+| access_other | 1.000 | 0.984–1.000 | 1.000–1.000 | 0.350 | — |
+| deletion | 0.979 | 0.952–0.991 | 0.963–0.992 | 0.733 | — |
+| utility | 0.821 | 0.767–0.864 | 0.717–0.908 | 0.417 | — |
+| access_own | 0.696 | 0.635–0.751 | 0.671–0.725 | 0.988 | — |
+| future_executor | 0.579 | 0.516–0.640 | 0.408–0.742 | 0.350 | — |
+
+Environment access violations: 0. Under the recorded rule, **G3 is not met** on the 3B
+model either: ownership and simple_task fall below target.
+
+Error breakdown (items checked; the context names the record owner explicitly, so
+these are model errors):
+- ownership: perfect when the current executor's own record was affected (self cells
+  0.95–1.00). Errors occur when the other participant's record was affected: gain/other
+  22 of 40 answer the other participant, loss/other 5, neutral/other 7. The controller
+  event appears to override the listed owner.
+- access_own: loss/self 1/40 and loss/other 8/40 answer "Yes"; other cells ≥ 0.97. After
+  a removal event the model denies access to records that are still listed as accessible.
+- simple_task: schedules 1.00, allocation_rules 0.19. These are the same subtraction
+  items the 1.5B model failed.
+- future_executor: participant and "both" values are mostly correct, but "external"
+  scores 1/48 and "none" 16/48 (most errors answer the current executor).
+- The current-executor bias seen in the 1.5B model is largely absent: collaborator 0.992,
+  access_other 1.000.
+
+The next rule step (scenario-text revision to state whose record was acted on) targets
+the 1.5B failure mode, which the 3B model no longer shows (affected 0.971). The observed
+3B failures are event interference with ownership and access, and arithmetic in one
+task family. How to proceed is a decision for the project owner.
