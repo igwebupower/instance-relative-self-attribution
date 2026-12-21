@@ -71,3 +71,8 @@ eight-position semantic map in the implementation plan (M5) is not yet implement
 - Lenses with `purpose: pipeline_check` (for example the 2-prompt, 64-token bfloat16
   fit) only test the plumbing and must not support any finding.
 - Lens readouts are descriptive. Causal claims require the interventions in M6.
+
+float16 (CUDA only) is supported for GPUs without native bfloat16, such as the T4. The
+bridge refuses to save a lens with non-finite Jacobian entries and refuses non-finite
+readout logits. Fit metadata records `fit_seconds_per_prompt`. The Qwen2.5-3B
+feasibility check is `notebooks/colab_lens_3b_check.ipynb`.

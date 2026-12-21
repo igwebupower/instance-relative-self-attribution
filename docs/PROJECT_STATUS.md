@@ -15,7 +15,8 @@ Qwen2.5-1.5B-Instruct (affected 0.783, outcome 0.879, simple task 0.629). Under 
 rule, the next step is Qwen2.5-3B-Instruct in float16 (aa8e725, qwen-research licence):
 scored on the validation split: identity, affected and outcome met, but ownership 0.850
 and simple task 0.596 not met, so G3 is not met. The recorded step 3 does not target the
-observed failures, so the next step awaits the owner's decision. Throughput and
+observed failures. Decided: check 3B lens feasibility first
+(`notebooks/colab_lens_3b_check.ipynb`, prepared), then a re-aimed step 3. Throughput and
 memory are now recorded automatically in run manifests. Local lens exports
 from before schema 4 (smoke-final-0p5b, smoke-final-1p5b) are stale. Local lens fits are
 memory-bound (7.75 GiB RAM); do not restart them unprompted. Decided: empty system prompt;
@@ -152,8 +153,9 @@ end-to-end run: 264 smoke items, 0 failures, 0 access violations, near-chance ac
 expected. `notebooks/colab_comprehension.ipynb` scores smoke-final, then the pilot-final
 development split, on the free T4. Suite: 86 passed.
 
-Next work, in order: owner decides how to proceed after 3B (see VALIDATION_CHECKPOINT,
-"Qwen2.5-3B-Instruct comprehension"); the timing notebook is optional (runs now record timing automatically).
+Next work, in order: run `notebooks/colab_lens_3b_check.ipynb` and assess 3B lens
+feasibility; if feasible, apply the re-aimed step 3 (explicit ownership/readability labels,
+an `allocation_rules` lookup task) and evaluate on the exploration split; the timing notebook is optional (runs now record timing automatically).
 The experimental protocol records current generation and splitting decisions.
 Model/run YAML configs, memory reassignment, independent wrapper templates, tokenisation balance,
 memory-order augmentation and crash-consistent transactions remain incomplete.

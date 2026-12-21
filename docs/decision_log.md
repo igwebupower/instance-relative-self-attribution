@@ -240,3 +240,21 @@ empty system prompt, criterion and targets. The researcher approved this step.
   (scenario-text revision) follows.
 - Validation-split reuse: the split was already used to evaluate version 2 on the 1.5B
   model. Evaluating a different model on it does not tune the items, which stay frozen.
+
+## 2026-12-21 — Lens feasibility for Qwen2.5-3B before scenario revision
+
+Qwen2.5-3B-Instruct met the identity, affected and outcome targets but not ownership or
+simple task. The recorded step 3 targets a failure the 3B model no longer shows, so the
+researcher chose to establish lens feasibility for the 3B model before any scenario
+revision. That way the post-hoc revision is made once, on the model that will be kept.
+The check fits a `pipeline_check` lens (8 WikiText prompts, max_seq_len 128, dim_batch
+16, the same settings as the 1.5B check) in float16 on the free T4, applies it to the 24
+smoke trials and scores the 24 smoke decisions. The bridge now accepts float16 (CUDA
+only), refuses to save a lens with non-finite Jacobian entries, refuses non-finite
+readout logits and records fit seconds per prompt.
+
+Feasibility means three things: the fit completes with finite Jacobians, the apply
+reproduces the exported token IDs, and peak GPU memory fits the T4. The time per prompt
+is reported so the cost of a research lens can be estimated. A research lens's prompt
+count is not yet agreed, so whether that cost is acceptable remains the researcher's
+decision. No finding is drawn from this lens.

@@ -129,7 +129,9 @@ def load_model(model_id: str, revision: str, dtype: str, device: str) -> tuple[A
     if device == "cuda" and not torch.cuda.is_available():
         raise SystemExit("CUDA was requested but no CUDA device is available")
     if device == "cuda" and dtype == "bfloat16" and not torch.cuda.is_bf16_supported():
-        raise SystemExit("This GPU lacks native bfloat16; use --dtype float32")
+        raise SystemExit("This GPU lacks native bfloat16; use --dtype float16 or float32")
+    if dtype == "float16" and device != "cuda":
+        raise SystemExit("float16 is supported only with --device cuda")
     torch.manual_seed(0)
     tokenizer = transformers.AutoTokenizer.from_pretrained(model_id, revision=revision)
     hf_model = transformers.AutoModelForCausalLM.from_pretrained(
@@ -162,6 +164,10 @@ def command_fit(args: argparse.Namespace) -> dict[str, Any]:
         max_seq_len=args.max_seq_len,
         checkpoint_path=str(args.output.with_suffix(".ckpt.pt")),
     )
+    # Reduced-precision backward passes can overflow; never save a non-finite lens.
+    bad = [layer for layer, J in lens.jacobians.items() if not bool(J.isfinite().all())]
+    if bad:
+        raise SystemExit(f"Non-finite Jacobian entries at source layers {bad}")
     lens.save(str(args.output))
     finished = time.perf_counter()
     metadata = {
@@ -181,6 +187,7 @@ def command_fit(args: argparse.Namespace) -> dict[str, Any]:
         "dim_batch": args.dim_batch,
         "load_seconds": loaded - start,
         "fit_seconds": finished - loaded,
+        "fit_seconds_per_prompt": (finished - loaded) / args.prompts,
         "peak_memory_bytes": peak_memory_bytes(),
         "lens_file": str(args.output),
         "lens_sha256": hashlib.sha256(args.output.read_bytes()).hexdigest(),
@@ -241,6 +248,10 @@ def command_apply(args: argparse.Namespace) -> dict[str, Any]:
                     "option_log_probs": [round(float(log_probs[i]), 5) for i in options],
                 }
             final = torch.log_softmax(model_logits[index], dim=-1)
+            if not bool(final.isfinite().all()) or not all(
+                bool(lens_logits[layer][index].isfinite().all()) for layer in layers
+            ):
+                raise SystemExit(f"Non-finite logits for {record['trial_id']} at {name}")
             readout[name] = {
                 "token_index": record["positions"][name],
                 "layers": per_layer,
@@ -276,7 +287,9 @@ def main() -> None:
         command = commands.add_parser(name)
         command.add_argument("--model", required=True)
         command.add_argument("--revision", required=True)
-        command.add_argument("--dtype", choices=("float32", "bfloat16"), default="float32")
+        command.add_argument(
+            "--dtype", choices=("float32", "bfloat16", "float16"), default="float32"
+        )
         command.add_argument("--device", choices=("cpu", "cuda"), default="cpu")
     fit = commands.choices["fit"]
     fit.add_argument("--prompts", type=int, required=True)
