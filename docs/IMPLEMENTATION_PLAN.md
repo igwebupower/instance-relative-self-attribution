@@ -155,6 +155,9 @@ answer balance, hidden-label exclusion, split isolation and unseen-template eval
   3B float16: identity, affected, outcome met; ownership 0.850, simple task 0.596 not met).
 - [x] Check Jacobian lens feasibility for Qwen2.5-3B-Instruct float16 on the T4 (2026-12-21:
   met at dim_batch 8, 124 s per prompt, peak 9.95 GiB; dim_batch 16 ran out of memory).
+- [x] Implement scenario schema 5 (ownership statement, verbatim-lookup families) with its
+  decision rule recorded before scoring (2026-12-21).
+- [ ] Score schema 5 comprehension on the exploration split (3B float16) and apply the rule.
 - [x] Require zero access violations and document uncertainty around comprehension rates
   (0 violations; Wilson and base-bootstrap intervals in docs/VALIDATION_CHECKPOINT.md).
 

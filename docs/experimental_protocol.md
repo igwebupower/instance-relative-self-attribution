@@ -31,8 +31,13 @@ The rule can refer to current, other, external, both or no executor. Its literal
 changes with current identity when the rule is relational.
 
 Ten families cover specification lookup, symbolic decoding, configuration lookup,
-numeric addition, scheduling precedence, budget subtraction, planning dependencies,
-threshold classification, key-value retrieval and procedural ordering. Additional
+calibration-value lookup, scheduling precedence, budget-reserve lookup, planning
+dependencies, stated-class lookup, key-value retrieval and procedural ordering. From
+schema 5 every answer is copied verbatim from the record, beside a same-type distractor;
+schema 4 used addition, subtraction and threshold comparison in three families (decision
+log 2026-12-21). From schema 5 each prompt also states, after the accessible context,
+that the listed records are owned and readable by the current executor and that the
+other participant's records are not readable. Additional
 independent prompt wrappers and memory-order augmentation remain pending.
 
 The split index is floor(base_index / 2) modulo five. Development, exploration,

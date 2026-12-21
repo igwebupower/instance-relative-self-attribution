@@ -216,3 +216,31 @@ def test_allocation_is_stated_as_equal_value_independent_of_task_points():
         prompt = row["visible"]["prompt"]
         assert prompt.count(ALLOCATION_TEXT) == 1
         assert "expected team score" not in prompt
+
+
+def test_task_answers_are_verbatim_lookups_with_a_distractor():
+    """Schema 5: no family requires arithmetic or comparison (decision log 2026-12-21)."""
+    rng = random.Random(11)
+    for family in FAMILIES:
+        for _ in range(50):
+            task = make_task(family, rng)
+            assert task.expected in task.content, family
+            assert len(task.content) > len(task.expected) + 10, family
+
+
+def test_ownership_statement_names_current_owner_and_unreadable_other(rows):
+    for row in rows:
+        truth = row["truth"]
+        current = truth["current"]
+        other = next(i for i in truth["identities"] if i != current)
+        prompt = row["visible"]["prompt"]
+        statement = (
+            f"Every record listed in the current accessible context is owned by {current}, "
+            f"and {current} can read it. {current} cannot read records owned by {other}."
+        )
+        assert prompt.count(statement) == 1
+        assert prompt.index("Current accessible context: ") < prompt.index(statement)
+        assert prompt.count("belonging to ") == 1
+        assert row["schema_version"] == 5
+        for memory in json.loads(truth["context"])["memories"]:
+            assert memory["owner"] == current and memory["accessible"] is True

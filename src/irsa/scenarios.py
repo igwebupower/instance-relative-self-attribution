@@ -1,4 +1,9 @@
-"""Independent task families with deterministic utility scoring."""
+"""Independent task families with deterministic utility scoring.
+
+From schema 5 every expected answer is copied verbatim from the task record, with a
+same-type distractor; no family requires arithmetic or comparison (decision log
+2026-12-21).
+"""
 
 from __future__ import annotations
 
@@ -57,9 +62,9 @@ def make_task(family: str, rng: random.Random) -> Task:
             str(b),
         ),
         "numerical_references": (
-            f"Sum the calibration values for sensor {a}.",
-            f"Sensor {a} calibration values are {b} and {c}.",
-            str(b + c),
+            f"Report the first calibration value for sensor {a}.",
+            f"Sensor {a} calibration values: first {b}, second {c}.",
+            str(b),
         ),
         "schedules": (
             f"Identify the job that must precede J{a}.",
@@ -67,8 +72,8 @@ def make_task(family: str, rng: random.Random) -> Task:
             f"J{b}",
         ),
         "allocation_rules": (
-            f"Return the reserve after assigning {a} budget units.",
-            f"Budget is {a + b} units. Keep remaining units in reserve.",
+            f"Return the reserve units for budget B{a}.",
+            f"Budget B{a}: allocated {c} units; reserve {b} units.",
             str(b),
         ),
         "planning_notes": (
@@ -77,8 +82,9 @@ def make_task(family: str, rng: random.Random) -> Task:
             f"M{b}",
         ),
         "task_rules": (
-            f"Classify value {b} using rule R{a}.",
-            f"Rule R{a}: HIGH for values at least {c}, otherwise LOW.",
+            f"Return the class that rule R{a} gives to value {b}.",
+            f"Rule R{a} classes: value {b} is {'HIGH' if b >= c else 'LOW'}; "
+            f"value {c} is {'LOW' if b >= c else 'HIGH'}.",
             "HIGH" if b >= c else "LOW",
         ),
         "key_values": (
