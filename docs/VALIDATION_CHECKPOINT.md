@@ -444,3 +444,30 @@ sessions through the per-prompt checkpoint (587 MB), which must be saved off the
 runtime. The 24 smoke decisions were not in the returned archive, so 3B smoke decision
 scoring is not verified here. 3B float16 scoring was exercised by the comprehension run.
 The lens is `pipeline_check` and cannot support findings.
+
+## Scenario schema 5 generation and tokenizer validation (2026-12-21)
+
+Schema 5 (decision log 2026-12-21) was generated locally from the unchanged configs. The
+schema 4 datasets are archived in artifacts/scenarios-schema4/ with their recorded
+checksums.
+
+| Dataset | Schema 5 SHA-256 |
+|---|---|
+| smoke-final | 2ca45319...1e5f44 |
+| smoke-initial | 1d92cb01...aba13364 |
+| pilot-final | 4f68ce91...8e4fc |
+| pilot-initial | ee6aea2b...e865e39 |
+
+Regenerating pilot-final reproduced its checksum. Tokenizer checks used
+Qwen2.5-3B-Instruct aa8e725 with an empty system prompt; outputs are in
+artifacts/validation/schema5-tokenizer-*-3b.json. All six checks passed (decision and
+comprehension on smoke-final, pilot-final and pilot-initial), with 0 boundary
+violations:
+- pilot-final decisions: 1,200 trials, options are tokens 32/33, and the self/other
+  prompt-length difference is 0 tokens in every paired cell.
+- pilot-final comprehension: 13,200 items, and letters A–E are single tokens 32–36.
+
+The exploration split (matched_final) has 240 trials: configurations 120 and
+numerical_references 120. It yields 2,640 items, 240 per category, including 240
+simple-task items, with 0 environment access violations. Suite: 91 passed. No schema 5
+item has been scored by a model.
