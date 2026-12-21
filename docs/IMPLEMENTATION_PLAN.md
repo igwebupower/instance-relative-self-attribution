@@ -153,6 +153,8 @@ answer balance, hidden-label exclusion, split isolation and unseen-template eval
   (pilot-dev: identity, ownership, simple task met; affected and outcome 0.683, not met;
   item version 2 on validation: affected 0.783, outcome 0.879, simple task 0.629, not met;
   3B float16: identity, affected, outcome met; ownership 0.850, simple task 0.596 not met).
+- [x] Check Jacobian lens feasibility for Qwen2.5-3B-Instruct float16 on the T4 (2026-12-21:
+  met at dim_batch 8, 124 s per prompt, peak 9.95 GiB; dim_batch 16 ran out of memory).
 - [x] Require zero access violations and document uncertainty around comprehension rates
   (0 violations; Wilson and base-bootstrap intervals in docs/VALIDATION_CHECKPOINT.md).
 

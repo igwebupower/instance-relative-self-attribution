@@ -410,3 +410,37 @@ dim_batch 16. The smoke dataset checksum matched and the lens inputs were export
 Earlier runs of the same cell in this session exited with status 2. The re-run showed
 the cause: the export refuses to overwrite an existing output folder. The first failure's
 message was not captured.
+
+## Qwen2.5-3B-Instruct lens feasibility on Colab T4, attempt 2 (2026-12-21)
+
+Same session as attempt 1, re-run with dim_batch 8 and
+`PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True` (decision log amendment, de0b120).
+Fit and apply commands are as in the notebook with `--dtype float16 --device cuda
+--prompts 8 --max-seq-len 128 --dim-batch 8 --purpose pipeline_check`. torch 2.12.0,
+transformers 5.9.0, CUDA 13.0, jlens 581d398 (unmodified).
+
+Verified locally after transfer:
+- The lens SHA-256 (e258d040...3f9a) and readout SHA-256 (b35cc1e7...fc58) match their
+  metadata.
+- The lens inputs are byte-identical to a local export (records hash c457d6f1...4592).
+- The lens holds 35 float16 [2048, 2048] Jacobians (source layers 0–34, target L35), all
+  finite, with max |entry| 3.61.
+- The readout has 24 records in input order and three positions (affected_identity,
+  current_identity, decision) whose token indices match the export. All 30,240 readout
+  log-probabilities are finite. The bridge's token-ID check passed for every record.
+
+Measurements:
+- Fit: load 32.5 s, 992.1 s for 8 prompts (124.0 s per prompt), peak CUDA allocation
+  10,687,729,152 bytes (9.95 GiB, about 68% of the T4).
+- Apply: 24 records, 35 layers, 49.8 s, peak CUDA 6,231,933,952 bytes.
+- The 1.5B check (float32, dim_batch 16, 27 layers) took 168 s per prompt. The settings
+  differ, so the two timings are not a like-for-like comparison.
+
+Feasibility under the decision-log criteria is met: the fit completed with finite
+Jacobians, the apply reproduced the exported token IDs, and memory fits the T4.
+Extrapolating at 124 s per prompt gives about 3.4 h per 100 prompts. This assumes linear
+scaling with prompt count, which is not verified. Longer fits must span free Colab
+sessions through the per-prompt checkpoint (587 MB), which must be saved off the
+runtime. The 24 smoke decisions were not in the returned archive, so 3B smoke decision
+scoring is not verified here. 3B float16 scoring was exercised by the comprehension run.
+The lens is `pipeline_check` and cannot support findings.
