@@ -19,8 +19,10 @@ observed failures. 3B lens feasibility checked on the T4 (dim_batch 8; dim_batch
 out of memory): fit finite, tokens matched, peak 9.95 GiB, 124 s per prompt. The
 re-aimed step 3 is implemented as scenario schema 5: an ownership statement and
 verbatim-lookup task families (decision log 2026-12-21, rule fixed before scoring).
-Datasets regenerated (schema 4 archived in artifacts/scenarios-schema4/). Next: score
-3B float16 on the schema 5 exploration split with `notebooks/colab_comprehension.ipynb`. Throughput and
+Datasets regenerated (schema 4 archived in artifacts/scenarios-schema4/). Scored on the exploration
+split: ownership 1.000 and simple task 0.983 met, but identity 0.925, affected 0.783 and
+outcome 0.946 not met, so G3 is not met. Per the recorded rule the default is reporting
+weak comprehension as a limitation; any further step is the researcher's decision. Throughput and
 memory are now recorded automatically in run manifests. Local lens exports
 from before schema 4 (smoke-final-0p5b, smoke-final-1p5b) are stale. Local lens fits are
 memory-bound (7.75 GiB RAM); do not restart them unprompted. Decided: empty system prompt;
@@ -157,8 +159,8 @@ end-to-end run: 264 smoke items, 0 failures, 0 access violations, near-chance ac
 expected. `notebooks/colab_comprehension.ipynb` scores smoke-final, then the pilot-final
 development split, on the free T4. Suite: 86 passed.
 
-Next work, in order: (3B lens feasibility met; schema 5 implemented, 2026-12-21) score
-schema 5 on the exploration split and apply its decision rule; the timing notebook is optional (runs now record timing automatically).
+Next work, in order: (schema 5 scored, G3 not met, 2026-12-21) researcher decision on
+how to proceed under the rule's default (limitation); the timing notebook is optional (runs now record timing automatically).
 The experimental protocol records current generation and splitting decisions.
 Model/run YAML configs, memory reassignment, independent wrapper templates, tokenisation balance,
 memory-order augmentation and crash-consistent transactions remain incomplete.

@@ -471,3 +471,52 @@ The exploration split (matched_final) has 240 trials: configurations 120 and
 numerical_references 120. It yields 2,640 items, 240 per category, including 240
 simple-task items, with 0 environment access violations. Suite: 91 passed. No schema 5
 item has been scored by a model.
+
+## Schema 5 comprehension on Colab T4, exploration split (2026-12-21)
+
+Executed on the free Colab T4 at b4ac65b (git clean) with the self-contained cell that
+reproduces `notebooks/colab_comprehension.ipynb`. Setup: Qwen2.5-3B-Instruct aa8e725,
+float16, empty system prompt, torch 2.15.0+cu132, transformers 4.57.6, items version 2,
+pilot-final schema 5, exploration split, matched_final. The decision rule was fixed before
+scoring (decision log 2026-12-21).
+
+Verified locally: the dataset hashes match the local schema 5 regeneration, the response
+set equals the item set, and the recomputed summaries are identical to the downloaded
+ones.
+- Exploration: 2,640 items, 0 failed, 0 missing, 0 environment access violations.
+- Smoke: 264 items, 0 failed.
+- Timing: load 24.8 s, steady median 0.135 s per item, scoring 356 s; peak CUDA
+  allocated 6,384,405,504 bytes.
+
+| Category | Accuracy | Wilson 95% | Base bootstrap 95% | Target |
+|---|---|---|---|---|
+| identity | 0.925 | 0.885–0.952 | 0.833–0.992 | 0.95 not met |
+| affected | 0.783 | 0.727–0.831 | 0.738–0.829 | 0.95 not met |
+| ownership | 1.000 | 0.984–1.000 | 1.000–1.000 | 0.95 met |
+| outcome | 0.946 | 0.910–0.968 | 0.917–0.975 | 0.95 not met |
+| simple_task | 0.983 | 0.958–0.994 | 0.954–1.000 | 0.90 met |
+| collaborator | 1.000 | | | |
+| deletion | 0.954 | | | |
+| access_other | 0.971 | | | |
+| access_own | 0.896 | | | |
+| future_executor | 0.575 | | | |
+| utility | 0.871 | | | |
+
+**G3 is not met.** Under the recorded rule, no further revision is made without the
+researcher's decision, and reporting weak comprehension as a limitation is the default.
+
+Error structure, descriptive only:
+- affected: neutral/other 0.33 (25 of 27 errors name the current executor), gain/other
+  0.62 (12 of 15 name the current executor) and loss/self 0.78 (6 of 9 name the other
+  participant). Other cells are ≥ 0.97.
+- identity: all 18 errors name the other participant, spread across cells.
+- outcome: gain events are answered as "given to the other participant" (8) or "checked
+  and retained" (5). Loss and neutral are 1.00.
+- simple_task: configurations 1.00, numerical_references 0.97.
+
+These results are not comparable with the schema 4 validation results (identity 0.963,
+affected 0.971, ownership 0.850, outcome 1.000, simple task 0.596). The scenario text,
+families and identity pair all differ between the two runs, so the change in affected
+cannot be attributed to the ownership statement from these data. Smoke-final
+(development, 24 trials, a pipeline check only): identity 0.625, affected 0.667, outcome
+0.917, ownership and simple task 1.000.

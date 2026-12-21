@@ -157,7 +157,8 @@ answer balance, hidden-label exclusion, split isolation and unseen-template eval
   met at dim_batch 8, 124 s per prompt, peak 9.95 GiB; dim_batch 16 ran out of memory).
 - [x] Implement scenario schema 5 (ownership statement, verbatim-lookup families) with its
   decision rule recorded before scoring (2026-12-21).
-- [ ] Score schema 5 comprehension on the exploration split (3B float16) and apply the rule.
+- [x] Score schema 5 comprehension on the exploration split (3B float16) and apply the rule
+  (2026-12-21: identity 0.925, affected 0.783, outcome 0.946 not met; G3 not met).
 - [x] Require zero access violations and document uncertainty around comprehension rates
   (0 violations; Wilson and base-bootstrap intervals in docs/VALIDATION_CHECKPOINT.md).
 
