@@ -390,3 +390,23 @@ The next rule step (scenario-text revision to state whose record was acted on) t
 the 1.5B failure mode, which the 3B model no longer shows (affected 0.971). The observed
 3B failures are event interference with ownership and access, and arithmetic in one
 task family. How to proceed is a decision for the project owner.
+
+## Qwen2.5-3B-Instruct lens feasibility on Colab T4, attempt 1 (2026-12-21)
+
+Executed on the free Colab T4 (14.56 GiB) with `notebooks/colab_lens_3b_check.ipynb` at
+9448400 (re-run cells from c78dc60), jlens 581d398, float16, 8 prompts, max_seq_len 128,
+dim_batch 16. The smoke dataset checksum matched and the lens inputs were exported.
+
+- The fit failed on the first prompt with `torch.OutOfMemoryError` in the backward pass
+  (14.04 GiB allocated by PyTorch, 44 MiB requested, 28 MiB free). No lens, checkpoint,
+  readout or smoke decision run was produced.
+- jlens replicates the prompt `dim_batch` times and retains the graph from the first
+  source layer, so activation memory scales with dim_batch × sequence length × 36
+  layers. dim_batch changes only rows per backward pass, not the fitted Jacobian.
+- Not established: whether 3B fits at a smaller dim_batch. Attempt 2 uses dim_batch 8
+  (the jlens default) with `expandable_segments:True`; time per prompt from it is not
+  directly comparable with the 1.5B check's dim_batch 16 timing.
+
+Earlier runs of the same cell in this session exited with status 2. The re-run showed
+the cause: the export refuses to overwrite an existing output folder. The first failure's
+message was not captured.

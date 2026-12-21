@@ -258,3 +258,11 @@ reproduces the exported token IDs, and peak GPU memory fits the T4. The time per
 is reported so the cost of a research lens can be estimated. A research lens's prompt
 count is not yet agreed, so whether that cost is acceptable remains the researcher's
 decision. No finding is drawn from this lens.
+
+Amendment (2026-12-21, after attempt 1): dim_batch 16 ran out of T4 memory on the first
+3B prompt. The check is repeated with dim_batch 8. dim_batch sets how many Jacobian rows
+each backward pass computes; it trades memory for passes and does not change the fitted
+lens, so the feasibility criteria above are unchanged. Running out of memory at dim_batch
+8 as well would make the 3B lens infeasible at these settings on the free T4. The options
+would then be fewer source layers, a shorter max_seq_len or staying on 1.5B, and that
+choice is the researcher's.
