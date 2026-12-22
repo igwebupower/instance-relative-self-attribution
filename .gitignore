@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+artifacts/
+*.egg-info/
+.env
+*.safetensors
+*.bin
+paper/*.aux
+paper/*.log
+paper/*.out
+paper/*.pdf
