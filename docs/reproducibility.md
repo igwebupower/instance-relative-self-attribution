@@ -1,48 +1,81 @@
-# Reproducibility and run records
+# Reproducibility
 
-Use `uv sync --locked` with the repository lockfile. The foundation and mock workflow
-need no GPU or model weights. Generated data, outputs and reports belong under ignored
-artifacts/. Never commit credentials or model weights.
+Commands run from the repository root. All outputs go to `artifacts/`, which is not committed.
 
-Generation accepts explicit flags or a strict YAML configuration, without mixing the
-two. Paths in YAML are relative to the current working directory. Unknown or duplicate
-keys, unsafe YAML tags, invalid counts and invalid seeds are rejected. Configs currently
-describe generation only, with one forced-outcome matching design. Model and analysis
-configuration sections are not yet supported.
+## Datasets
 
 ```sh
-uv run self-attribution generate --config configs/experiments/smoke.yaml
-uv run self-attribution run --dataset artifacts/scenarios/smoke-final/trials.jsonl --run-dir artifacts/runs/mock-pipeline-check --mock --split development --design matched_final --seed 42
-uv run self-attribution analyse --dataset artifacts/scenarios/smoke-final/trials.jsonl --run-dir artifacts/runs/mock-pipeline-check --split development --design matched_final --resamples 200
-uv run self-attribution report --run-dir artifacts/runs/mock-pipeline-check
+uv sync --locked
+for config in configs/experiments/*.yaml; do uv run irsa generate --config "$config"; done
+sha256sum --check configs/experiments/SHA256SUMS  # macOS: shasum -a 256 --check
 ```
 
-The mock adapter hashes visible prompts and never receives researcher ground truth.
-Its outputs test integration and must not be interpreted as empirical model findings.
-Pinned models are scored with `run --model` after `uv sync --locked --extra model`; see
-docs/VALIDATION_CHECKPOINT.md for the recorded commands. A new run directory must not already
-exist. Select another directory for a fresh run, or use `--resume` with the original
-configuration. Completed trial records are reused without rewriting. Failed records
-remain failed unless `--retry-failed` is explicitly supplied with resume. Retry records
-retain previous attempts.
+| Configuration | Design | Seed | Bases | Trials |
+|---|---|---|---|---|
+| `smoke.yaml` | `matched_final` | 42 | 2 | 24 |
+| `smoke_initial.yaml` | `matched_initial` | 42 | 2 | 24 |
+| `pilot.yaml` | `matched_final` | 1729 | 100 | 1,200 |
+| `pilot_initial.yaml` | `matched_initial` | 1729 | 100 | 1,200 |
 
-Each manifest includes dataset/config/code fingerprints, Git commit and dirty state,
-Python/platform/package versions, adapter metadata, source, timestamps and counts.
-The dataset fingerprint hashes canonical parsed rows, while exported dataset reports
-also contain byte-level JSONL checksums. Responses are individually atomically replaced
-with fsync before rename, allowing recovery from partial runs. Resume rejects changed
-data, code, environment, adapter or selection. Do not modify code during a running job.
+CI repeats this check on every pull request.
 
-One writer holds an exclusive lock. A process killed outside normal cleanup can leave
-a stale lock. Inspect that no writer is active before removing it. Directory fsync and
-power-loss durability guarantees are platform-dependent and are not established here.
-Atomic run results do not make external memory and audit mutations transactional.
+## Pipeline on mock responses
 
-Analysis requires an explicit partition and matching design. It verifies the dataset
-and response fingerprints against the manifest. Reports verify that response records
-are unchanged since analysis. These checks detect accidental configuration drift and
-do not provide cryptographic authentication of manually edited files.
+This exercises scoring, analysis and reporting without a model. Mock output is a test
+fixture, not evidence.
 
-The current storage uses JSON and JSONL. Parquet response exports, scheduler support,
-full hardware manifests, model token IDs/chat templates and selectable activation
-shards remain pending. All deterministic mock fixture and analysis tests run on CPU.
+```sh
+DATA=artifacts/scenarios/smoke-final/trials.jsonl
+RUN=artifacts/runs/mock
+
+uv run irsa run --mock --dataset $DATA --run-dir $RUN \
+  --split development --design matched_final
+uv run irsa analyse --dataset $DATA --run-dir $RUN \
+  --split development --design matched_final --resamples 200
+uv run irsa report --run-dir $RUN
+```
+
+`uv run irsa simulate --trials 1000` checks memory isolation, permissions and deletion.
+
+## Model runs
+
+Model runs need a GPU in practice. The notebooks run on Colab's free T4 tier, clone this
+repository, check the dataset checksums and offer the outputs as a download.
+
+| Notebook | Purpose | |
+|---|---|---|
+| `colab_comprehension.ipynb` | Comprehension of the study model on the exploration split | [Open in Colab](https://colab.research.google.com/github/igwebupower/instance-relative-self-attribution/blob/main/notebooks/colab_comprehension.ipynb) |
+| `colab_gpu_checks.ipynb` | Lens and scoring pipeline check, Qwen2.5-1.5B-Instruct | [Open in Colab](https://colab.research.google.com/github/igwebupower/instance-relative-self-attribution/blob/main/notebooks/colab_gpu_checks.ipynb) |
+| `colab_lens_3b_check.ipynb` | Lens feasibility, Qwen2.5-3B-Instruct | [Open in Colab](https://colab.research.google.com/github/igwebupower/instance-relative-self-attribution/blob/main/notebooks/colab_lens_3b_check.ipynb) |
+
+The equivalent comprehension commands on a local CUDA GPU are:
+
+```sh
+uv sync --locked --extra model
+DATA=artifacts/scenarios/pilot-final/trials.jsonl
+RUN=artifacts/runs/comprehension-exploration
+
+uv run irsa run --task comprehension --dataset $DATA --run-dir $RUN \
+  --split exploration --design matched_final \
+  --model Qwen/Qwen2.5-3B-Instruct --revision aa8e72537993ba99e69dfaafa59ed015b17504d1 \
+  --system-prompt "" --dtype float16 --device cuda
+uv run irsa comprehension-summary --dataset $DATA --run-dir $RUN \
+  --split exploration --design matched_final
+```
+
+To include the pre-specified robustness analysis, pass a matching comprehension run to
+`irsa analyse --comprehension-run`.
+
+## Run records
+
+Each run directory holds a manifest with dataset, configuration and code fingerprints, the
+Git commit, package versions, model revision, timing and memory use. Responses are written
+atomically, one file per trial.
+
+- `--resume` continues an interrupted run and refuses changed data, code, environment or model.
+- `--retry-failed` retries failures and keeps the earlier attempts.
+- `irsa report` refuses results that are stale because responses changed after analysis.
+
+These checks catch accidental drift. They do not authenticate manually edited files. A process
+killed abruptly can leave a stale lock file; confirm that no writer is active before removing
+it. GPU and CPU scores may differ numerically and should not be pooled without a check.

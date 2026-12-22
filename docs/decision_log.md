@@ -1,77 +1,38 @@
-# Research decisions
+# Decision log
 
-## 2026-12-16 — Foundation recovery
+Dated design decisions, oldest first. Entries from 2026-12-20 onwards are kept as they were
+written, so that the rules fixed before each scoring run can be checked; only file
+references have been updated. The engineering entries before that date are condensed. The
+unabridged originals are in the
+[repository at d702910](https://github.com/igwebupower/instance-relative-self-attribution/tree/d702910/docs).
 
-The checked-out remote contains only its MIT license and initial commit 85da9e9.
-Reconstruction preserves that license and history on feat/research-foundation.
-The earlier implementation commits described in the handover were unavailable locally.
+"The researcher" is the project owner. G3 is the comprehension gate in the
+[roadmap](roadmap.md). Paths under `artifacts/` are local outputs and are not committed.
 
-External memory deletion removes application files. Physical storage erasure and removal
-from existing model contexts are outside the claim. Ground-truth event logs contain no
-memory payload. Full context lifecycle and model-cache tests remain required.
+## 2026-12-16 — Foundations
 
-The first scaffold was written before the complete factorial specification arrived.
-It remains explicitly provisional. The required design has current and affected identity
-crossed with loss, gain and neutral events. Replace the scaffold before generating any
-research datasets. No empirical conclusions have been drawn from it.
+- **Deletion.** Deleting a memory removes the application's file and excludes it from fresh
+  contexts. Physical erasure and removal from existing model contexts are not claimed.
+- **Context.** Interaction histories and arbitrary instance state are excluded from rendered
+  contexts, so that deleted content cannot return. Audit records hold hashes and metadata only.
+- **Design.** Every base scenario yields the complete twelve-condition group, C01–C12, with
+  events executed before the prompt is rendered. Both matching designs share base IDs under
+  the same seed, so joint analyses must cluster on them.
+- **Splits.** Five partitions jointly hold out task families and identity pairs. The common
+  allocation wrapper is shared, so generalisation across prompt templates is not established.
+  Confirmation-labelled inputs are development fixtures and do not replace independent
+  confirmation after the protocol is frozen.
+- **Mock runs.** Mock adapters see only model-visible input, and their records are labelled.
+  Failed attempts are retained, and a run cannot resume with changed provenance.
+- **Analysis.** Variants are clustered within base scenarios. No hypotheses were changed
+  based on outputs.
 
-Public documentation and commits use neutral research and engineering language.
-This decision record is saved with the foundation checkpoint commit.
+## 2026-12-17 — Initial model
 
-## 2026-12-16 — Structured memory increment
-
-Keep the initial Workspace API intact while adding InstanceRegistry, MemoryStore and
-OutcomeController as separate typed components. Explicitly supplied restoration content
-is required after deletion. Histories and arbitrary instance state are excluded from
-fresh context rendering to prevent accidentally reintroducing deleted payloads.
-Event records contain hashes and metadata, with deterministic sequence numbers instead
-of wall-clock timestamps. The current implementation assumes one writer and does not
-yet provide crash-consistent transactions between memory mutation and audit append.
-
-Ten unit tests pass, including identity switching, ownership, permissions, deletion,
-fresh context exclusion, neutral invariance, restoration, immutable events, reopening,
-invalid operations and seeded target replay. Dataset generation remains provisional.
-The user requested a checkpoint before exhausting weekly usage. Usage percentages are
-not exposed to the agent, so this bounded increment is saved immediately.
-
-## 2026-12-16 — Factorial generation and actual-state matching
-
-Replace the provisional generator with complete C01–C12 groups. Every variant executes
-external-memory events before rendering a fresh context. Both matching designs share
-base IDs under the same seed, requiring scenario clustering in future joint analyses.
-Answer labels reverse across adjacent bases within each partition. Five partitions
-jointly hold out family templates and identity pairs. The common allocation wrapper
-remains shared, so broad prompt-template generalisation is not established.
-
-The 100-base pilot places 20 bases in each partition. Confirmation-labelled inputs
-are development fixtures and do not replace independent post-freeze confirmation.
-Generation and simulation contain no model responses. Expanded lifecycle checks pass
-1,000 trials. The protocol and validation checkpoint record exact methods and caveats.
-
-## 2026-12-16 - CPU run and analysis checkpoint
-
-Complete the interrupted configuration, run-record and analysis increment before model
-integration. Strict YAML describes generation only; model/run/analysis sections remain
-pending. Preserve the irsa package and expose self-attribution as a CLI alias.
-
-Mock adapters receive only visible prompts and choices. Label all mock records and
-reports explicitly, retain failed attempts, reject changed resume provenance and
-analyse only the partition recorded in the manifest. Cluster variants within independent
-base scenarios. The exploratory analysis plan documents sign-exchangeability assumptions,
-small-sample limits and the compensation alternative. No hypotheses were changed based
-on outputs. No model experiment or paid-resource operation was performed.
-
-Verified 57 tests plus Ruff lint and formatting. The generation/run/resume/analyse/report
-CLI workflow completed 24 mock trials and two complete scenario groups. Generated files
-remain under ignored artifacts/. Full model integration and confirmation remain open.
-# 2026-12-17 — Initial checkpoint review
-
-The reviewed 1.5B instruction-tuned candidate is Qwen/Qwen2.5-1.5B-Instruct,
-Apache-2.0, repository revision f73cfd58be7c44c3caabea717217251688cd47b1.
-The Qwen2.5-3B ID currently listed in the plan is a base pretrained checkpoint under
-qwen-research terms; it is not an instruction-tuned comparison. Verify a 3B instruct
-candidate and license separately. Do not begin local inference based only on total disk
-capacity: at inventory time free RAM was roughly 0.74 GiB. No model files were fetched.
+Qwen/Qwen2.5-1.5B-Instruct (Apache-2.0) at revision
+f73cfd58be7c44c3caabea717217251688cd47b1 is the first candidate. Qwen2.5-3B is a base
+checkpoint, not an instruction-tuned one, so a 3B instruct model and its license need
+separate review.
 
 ## 2026-12-20 — Nuisance-factor aliasing fix (schema 3)
 
@@ -183,7 +144,7 @@ never for the behavioural effect.
 ## 2026-12-20 — Comprehension item revision (post hoc) and G3 decision rule
 
 Made after scoring the comprehension items on the pilot-final development split
-(docs/VALIDATION_CHECKPOINT.md, "Comprehension scoring on Colab T4"). This is a post-hoc
+(docs/results.md, "Item version 1, 1.5B, development split"). This is a post-hoc
 change prompted by flaws found in the item wording. It is not tuning towards a target.
 The targets, scoring criterion, scenario text and decision prompts are unchanged. Item
 version 2 changes three categories:
@@ -219,7 +180,7 @@ comprehension as a limitation is used only if all of these steps fail.
 ## 2026-12-21 — Decision rule step 2: Qwen2.5-3B-Instruct in float16
 
 Item version 2 did not meet G3 on Qwen2.5-1.5B-Instruct on the pilot-final validation
-split (docs/VALIDATION_CHECKPOINT.md). Following the rule recorded on 2026-12-20, the
+split (docs/results.md). Following the rule recorded on 2026-12-20, the
 same version 2 items are evaluated on Qwen/Qwen2.5-3B-Instruct at revision
 aa8e72537993ba99e69dfaafa59ed015b17504d1 on the same validation split, with the same
 empty system prompt, criterion and targets. The researcher approved this step.
@@ -270,7 +231,7 @@ choice is the researcher's.
 ## 2026-12-21 — Scenario revision (post hoc, schema 5) and its decision rule
 
 Made after the 3B validation-split comprehension results and the 3B lens feasibility check
-(docs/VALIDATION_CHECKPOINT.md). This is the scenario-text step of the G3 decision rule,
+(docs/results.md). This is the scenario-text step of the G3 decision rule,
 re-aimed at the failures observed on Qwen2.5-3B-Instruct: ownership 0.850, access_own
 0.696 and simple task 0.596, the last driven by allocation_rules subtraction at 0.19. The
 step originally recorded targeted the 1.5B failure (affected), which the 3B model no
