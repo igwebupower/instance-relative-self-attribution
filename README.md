@@ -2,9 +2,11 @@
 
 A mechanistic investigation of instance-relative self-attribution in language models.
 
-This repository is under active construction. It currently contains an initial
-CPU-compatible external memory workspace and validation infrastructure. There are no
-model experiments, behavioural findings or mechanistic findings yet.
+This repository is under active construction. It contains a CPU-compatible external
+memory workspace, matched scenario generation, model scoring, comprehension checks,
+paired analysis and Jacobian lens export. Comprehension and pipeline checks have been run
+on Qwen2.5 models. The main experiment has not been run, and there are no behavioural or
+mechanistic findings yet.
 
 Install Python 3.11–3.13 and uv, then run from the repository directory.
 
@@ -35,7 +37,8 @@ irsa, and generate-trials accepts the same generation flags. Python imports use 
 Strict YAML generation configurations and resumable CPU mock runs are available.
 See [reproducibility commands](docs/reproducibility.md) for generation, execution,
 paired analysis and reporting. Mock outputs are integration fixtures, not model evidence.
-Real model integration remains pending.
+Pinned model scoring is available through `run --model` with the optional `model` extra.
+Recorded checks are in the [validation checkpoint](docs/VALIDATION_CHECKPOINT.md).
 
 See [experimental protocol](docs/experimental_protocol.md) for matching and split limitations.
 

@@ -2,7 +2,7 @@
 
 ## Resume point (2026-12-21)
 
-Branch `feat/research-foundation`, not pushed (see `git log -1`). The free Colab T4 run
+Branch `feat/research-foundation`, pushed to origin on 2026-12-22. The free Colab T4 run
 completed and has been verified (docs/VALIDATION_CHECKPOINT.md, "Colab GPU pipeline
 check"). The pipeline-check lens fit and apply worked, and all 24 smoke decisions were
 scored without failures. Comprehension was scored on the T4 (smoke-final and the pilot-final
@@ -33,7 +33,9 @@ equal-value allocation reworded (schema 4).
 Repository recovered from a license-only initial commit. Origin points to
 https://github.com/igwebupower/instance-relative-self-attribution.git.
 
-Implementation in progress. No model experiments or empirical findings exist.
+Implementation in progress. Comprehension checks and pipeline checks have been run on
+Qwen2.5 models. The main experiment has not been run, and no findings on the research
+hypotheses exist. The dated notes below record the state at the time they were written.
 The complete handover, sections 1–31, has now been received.
 The dataset module now implements the twelve-condition factorial design and both
 matching designs using executed external-memory transitions. Each design has validated

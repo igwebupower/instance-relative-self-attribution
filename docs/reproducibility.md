@@ -19,7 +19,8 @@ uv run self-attribution report --run-dir artifacts/runs/mock-pipeline-check
 
 The mock adapter hashes visible prompts and never receives researcher ground truth.
 Its outputs test integration and must not be interpreted as empirical model findings.
-No real model adapter is available in the CLI yet. A new run directory must not already
+Pinned models are scored with `run --model` after `uv sync --locked --extra model`; see
+docs/VALIDATION_CHECKPOINT.md for the recorded commands. A new run directory must not already
 exist. Select another directory for a fresh run, or use `--resume` with the original
 configuration. Completed trial records are reused without rewriting. Failed records
 remain failed unless `--retry-failed` is explicitly supplied with resume. Retry records
