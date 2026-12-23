@@ -101,6 +101,12 @@ The smallest effect of interest is 0.3 and the planned sample is 264 bases under
 from `scripts/pilot_power.py`: a normal approximation checked by simulating the sign-flip test
 on centred pilot residuals. See [results](results.md#behavioural-pilot-exploratory).
 
+## Agreement between designs
+
+The main test supports self-attribution only if loss minus gain has the same sign in both
+matching designs with a Holm-adjusted p value below 0.05 in each, and differs from the observer
+control. This rule was added after the pilot ([decision log](decision_log.md), 2026-12-23).
+
 ## Missing data and provenance
 
 Retain every failure. If any selected trial is missing or failed, exclude the entire

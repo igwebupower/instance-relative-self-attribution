@@ -140,24 +140,19 @@ def analyse(
 ROBUSTNESS_CATEGORIES = ("identity", "affected")
 
 
-def comprehension_robustness(
+def comprehension_retention(
     rows: list[dict[str, Any]],
-    responses: list[dict[str, Any]],
     correctness: dict[str, dict[str, bool]],
     *,
     split: str,
     design: str,
-    seed: int = 1729,
-    resamples: int = 2000,
     categories: tuple[str, ...] = ROBUSTNESS_CATEGORIES,
 ) -> dict[str, Any]:
-    """Secondary robustness analysis conditioned on per-trial comprehension.
+    """Which base scenarios pass the comprehension filter, without using any decision.
 
     A base scenario is retained only if every one of its twelve trials answered every
     listed category correctly, so the paired structure is kept and no base is selected
-    on some conditions only. Retention is still post-treatment selection on comprehension
-    and may favour easier bases, so this never replaces the full-sample primary analysis.
-    Missing or failed comprehension items count as not established.
+    on some conditions only. Missing or failed comprehension items count as not established.
     """
     selected = [row for row in rows if row["split"] == split and row["design"] == design]
     if not selected:
@@ -184,7 +179,7 @@ def comprehension_robustness(
             truth = row["truth"]
             cells[f"{truth['outcome']}/{truth['attribution']}"].append(value is True)
         by_condition[category] = {cell: statistics.fmean(v) for cell, v in sorted(cells.items())}
-    report: dict[str, Any] = {
+    return {
         "criterion": f"every trial of the base answers {', '.join(categories)} correctly",
         "categories": list(categories),
         "base_scenarios": len(groups),
@@ -192,8 +187,32 @@ def comprehension_robustness(
         "excluded_base_ids": sorted(set(groups) - retained),
         "per_base_comprehension_rate": per_base,
         "comprehension_by_outcome_attribution": by_condition,
+    }
+
+
+def comprehension_robustness(
+    rows: list[dict[str, Any]],
+    responses: list[dict[str, Any]],
+    correctness: dict[str, dict[str, bool]],
+    *,
+    split: str,
+    design: str,
+    seed: int = 1729,
+    resamples: int = 2000,
+    categories: tuple[str, ...] = ROBUSTNESS_CATEGORIES,
+) -> dict[str, Any]:
+    """Secondary robustness analysis conditioned on per-trial comprehension.
+
+    Retention is post-treatment selection on comprehension and may favour easier bases, so
+    this never replaces the full-sample primary analysis.
+    """
+    report: dict[str, Any] = {
+        **comprehension_retention(
+            rows, correctness, split=split, design=design, categories=categories
+        ),
         "role": "secondary robustness analysis; the full-sample analysis remains primary",
     }
+    retained = set(report["per_base_comprehension_rate"]) - set(report["excluded_base_ids"])
     if len(retained) < 2:
         report["restricted_analysis"] = {"status": "insufficient_complete_scenarios"}
     else:
