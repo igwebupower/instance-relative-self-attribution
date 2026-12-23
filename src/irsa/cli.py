@@ -11,7 +11,7 @@ from typing import Any
 
 from irsa.analysis import analyse_run
 from irsa.config import GenerationConfig
-from irsa.dataset import digest, generate, save
+from irsa.dataset import WORDINGS, digest, generate, save
 from irsa.runs import MockAdapter, execute, load_responses, write_json
 from irsa.validation import simulate
 
@@ -29,6 +29,7 @@ def main() -> None:
     dataset.add_argument("--seed", type=int)
     dataset.add_argument("--output", type=Path)
     dataset.add_argument("--design", choices=("matched_initial", "matched_final"))
+    dataset.add_argument("--wording", choices=WORDINGS, help="Schema 6 candidate prompt wording")
     run = commands.add_parser(
         "run", help="Execute trials with the labelled mock fixture or a pinned CPU model"
     )
@@ -83,6 +84,13 @@ def main() -> None:
     )
     pilot.add_argument("--design", choices=("matched_initial", "matched_final"), required=True)
     pilot.add_argument("--seed", type=int, default=1729)
+    for name, text in (
+        ("wording-select", "Choose a candidate wording from the development comprehension runs"),
+        ("wording-confirm", "Check the chosen wording on newly generated scenarios"),
+    ):
+        wording = commands.add_parser(name, help=text)
+        wording.add_argument("--scenarios", type=Path, required=True)
+        wording.add_argument("--runs-dir", type=Path, required=True)
     report = commands.add_parser("report")
     report.add_argument("--run-dir", type=Path, required=True)
     tokenizer = commands.add_parser(
@@ -111,7 +119,7 @@ def main() -> None:
             if args.config is not None:
                 if any(
                     getattr(args, field) is not None
-                    for field in ("trials", "seed", "design", "output")
+                    for field in ("trials", "seed", "design", "output", "wording")
                 ):
                     parser.error("Use either --config or explicit generation flags")
                 config = GenerationConfig.load(args.config)
@@ -126,6 +134,7 @@ def main() -> None:
                         args.trials,
                         args.seed if args.seed is not None else 1729,
                         args.design or "matched_final",
+                        args.wording,
                     ),
                     args.output,
                 )
@@ -183,6 +192,12 @@ def main() -> None:
                 read_dataset(args.dataset), args.runs_dir, design=args.design, seed=args.seed
             )
             write_json(args.runs_dir / "pilot_summary.json", result)
+        elif args.command in ("wording-select", "wording-confirm"):
+            from irsa.wording import confirm, select
+
+            step = select if args.command == "wording-select" else confirm
+            result = step(args.scenarios, args.runs_dir)
+            write_json(args.runs_dir / f"{args.command.replace('-', '_')}.json", result)
         elif args.command == "tokenizer-check":
             from irsa.model_adapter import load_tokenizer, tokenizer_report
 

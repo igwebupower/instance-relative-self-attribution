@@ -388,3 +388,50 @@ contrast was computed. The pilot run was complete, with no failed trials ([resul
 
 The mean contrasts of the pilot are computed after this entry is committed. They do not change
 the smallest effect or the sample size.
+
+## 2026-12-23 — Wording revision (post hoc, schema 6), agreement rule and observer control
+
+Made after the pilot. It takes effect when the researcher merges it, and it replaces the
+2026-12-21 decision to keep schema 5 and report weak comprehension as a limitation. The reason
+is that only 3 of 60 and 2 of 60 pilot bases passed the comprehension filter, so a main test on
+schema 5 could not be interpreted. The mean contrasts of the pilot had been seen by then.
+
+**Candidate wordings.** Each keeps the schema 5 text and changes how the event is stated. The
+template is the same in all twelve conditions, and none says whether the affected participant is
+the current executor.
+1. `event_last`: the event sentence moves below the accessible context and ownership statement,
+   introduced by "The context above was read after this event:".
+2. `event_last_named`: the same, followed by "That record was owned by X, not by Y."
+3. `recap`: the event stays in place, and a line before the allocation sentence restates the
+   current executor and the owner of the record in the event.
+
+With 2 and 3, the affected item largely tests whether the model reads a direct statement.
+
+**Selection.** Comprehension only, on the pilot `development` split, `matched_final`, with the
+fixed study model and item version 2. The wording with the most bases passing the
+comprehension filter is chosen. Ties go to the higher weakest-cell accuracy over identity and
+affected, then to the order above. No allocation decision is scored, so the choice cannot depend
+on the effect.
+
+**Confirmation.** The chosen wording is scored once on newly generated scenarios (public seed
+20261223, `validation` and `exploration` splits, 40 bases per design). The gate is the G3
+criteria, met separately in both designs: identity, affected, ownership and outcome ≥ 0.95,
+simple task ≥ 0.90, no access violations and no failed items. Retention is reported beside it.
+The scenarios are new, but their task families, templates and identity pairs are not.
+- If the gate is met, the wording becomes the study wording and the behavioural pilot is
+  repeated with it. The sample size is recomputed; the smallest effect of interest stays 0.3.
+- If it is not met, no further wording is tried. A stronger model that fits free Colab, or
+  stopping with the pilot as the result, is then the researcher's decision.
+
+**Agreement rule.** The two designs gave different primary contrasts in the pilot, so this is
+post hoc to the pilot and fixed before the main test. The main test supports self-attribution
+only if loss minus gain has the same sign in both designs and its Holm-adjusted p value is below
+0.05 in each. If they disagree, the result is reported as dependent on visible resources or
+event history, not as self-attribution. Agreement is necessary, not sufficient: the observer
+control must also differ.
+
+**Observer control.** The repeat pilot adds trials in which the current executor is a third
+party. It sees the same event and one participant's records, and allocates between the same two
+participants. If the contrast for the participant whose records are shown matches the contrast
+for self, the effect follows visible records and not self-attribution. It is built on the chosen
+wording, so its text and analysis are recorded before the repeat pilot is scored.

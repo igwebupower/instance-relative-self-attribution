@@ -18,7 +18,7 @@ result is a valid outcome.
 
 - Qwen2.5-3B-Instruct at `aa8e72537993ba99e69dfaafa59ed015b17504d1`, float16, empty system
   prompt.
-- Scenario schema 5 and comprehension items version 2.
+- Scenario schema 5 and comprehension items version 2. A schema 6 wording is under evaluation.
 - Jacobian lens: dim_batch 8, max_seq_len 128, all 35 source layers.
 
 ## Next, before the main experiment
@@ -27,10 +27,13 @@ The [behavioural pilot](results.md#behavioural-pilot-exploratory) is complete, a
 effect of interest (0.3) and sample size (264 bases) are
 [recorded](decision_log.md).
 
-1. Decide how the two matching designs are combined, since they disagreed in the pilot, and
-   which controls are needed before the main test can be interpreted.
-2. Freeze the confirmation protocol: hypotheses, partitions scored, exclusions and analysis.
-3. Generate new confirmation scenarios from a private seed and run the test once
+1. Run the [wording check](reproducibility.md#model-runs), which chooses and confirms a clearer
+   scenario wording on comprehension alone.
+2. If it passes, add the observer control and repeat the behavioural pilot. If not, choose
+   between a stronger model and stopping.
+3. Freeze the confirmation protocol: hypotheses, partitions scored, exclusions and analysis,
+   including the rule that both matching designs must agree.
+4. Generate new confirmation scenarios from a private seed and run the test once
    ([decision log](decision_log.md), 2026-12-23).
 
 The research lens prompt count is needed only for the representation work (G5).
