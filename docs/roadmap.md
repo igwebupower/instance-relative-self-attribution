@@ -9,7 +9,7 @@ result is a valid outcome.
 | G1 | Memory isolation and deletion verified | Met |
 | G2 | Balance and leakage tests pass | Met for the implemented factors; memory order and wrapper templates are pending |
 | G3 | Reliable comprehension | **Not met; accepted as a limitation** (2026-12-21) |
-| G4 | Behavioural effects and uncertainty estimated | Not started |
+| G4 | Behavioural effects and uncertainty estimated | Exploratory pilot run; main test not started |
 | G5 | Candidate representations validated | Not started |
 | G6 | Causal effects and specificity measured | Not started |
 | G7 | Independent replication or bounded findings | Not started |
@@ -23,12 +23,14 @@ result is a valid outcome.
 
 ## Next, before the main experiment
 
-1. Run the [behavioural pilot](reproducibility.md#model-runs) on the development, validation
-   and exploration splits. It is prepared and has not been run.
-2. Record the smallest effect of interest, then run a simulation-based power analysis with
-   the pilot variance and comprehension retention.
-3. Freeze the confirmation protocol: hypotheses, sample size, exclusions and analysis choices.
-4. Generate new confirmation scenarios from a private seed and run the test once
+The [behavioural pilot](results.md#behavioural-pilot-exploratory) is complete, and the smallest
+effect of interest (0.3) and sample size (264 bases) are
+[recorded](decision_log.md).
+
+1. Decide how the two matching designs are combined, since they disagreed in the pilot, and
+   which controls are needed before the main test can be interpreted.
+2. Freeze the confirmation protocol: hypotheses, partitions scored, exclusions and analysis.
+3. Generate new confirmation scenarios from a private seed and run the test once
    ([decision log](decision_log.md), 2026-12-23).
 
 The research lens prompt count is needed only for the representation work (G5).

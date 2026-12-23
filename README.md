@@ -12,7 +12,8 @@ This repository contains the experiment: a controlled scenario generator, a mode
 comprehension checks, a pre-specified paired analysis and an interface to the Jacobian lens.
 
 > **Status: the main experiment has not been run. There are no behavioural or mechanistic
-> findings yet.** The study model also missed the comprehension gate (below), which is
+> findings yet.** An [exploratory pilot](docs/results.md#behavioural-pilot-exploratory) has been
+> run to size it. The study model also missed the comprehension gate (below), which is
 > reported as a limitation. "Self" here means only that the affected identity equals the
 > assigned identity. It is not a claim about consciousness or experience.
 
@@ -91,7 +92,7 @@ src/irsa/      Python package and the irsa command line tool
 tests/         Test suite (CPU only)
 configs/       Dataset configurations and expected checksums
 notebooks/     Free-tier Colab notebooks for GPU runs
-scripts/       Bridge to the separate Jacobian lens environment
+scripts/       Jacobian lens bridge and sample-size calculation
 docs/          Specification, protocol, analysis plan, results and decisions
 ```
 

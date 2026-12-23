@@ -366,3 +366,25 @@ pass the 2026-12-21 comprehension filter.
   dated decision.
 
 Implemented as `irsa pilot-summary` and `notebooks/colab_behavioural_pilot.ipynb`.
+
+## 2026-12-23 — Smallest effect of interest and sample size
+
+Recorded after the pilot's spread and comprehension retention were seen, and before any mean
+contrast was computed. The pilot run was complete, with no failed trials ([results](results.md)).
+
+- **Smallest effect of interest:** 0.3 in natural-log units, for each interaction and design.
+  It is a difference of differences; as a single shift from an even choice it would move the
+  probability from 50% to 57%. The researcher chose it as a judgement about what matters.
+- **Sample size:** 264 base scenarios scored under both matching designs. This gives about 90%
+  power for each contrast in each design at two-sided alpha 0.025, the strictest Holm step. It
+  uses the upper limit of the pilot's bootstrap interval for the standard deviation, 1.38 for
+  the noisiest case (loss minus gain, `matched_initial`). `scripts/pilot_power.py` computes and
+  simulates it.
+- **Assumption:** new scenarios vary about as much as the pilot's. Spread differed between
+  pilot splits, so this may not hold.
+- **Comprehension filter:** 3 of 60 bases passed in `matched_final` and 2 of 60 in
+  `matched_initial`. At those rates 264 bases leave about 13 and 9, so the pre-specified
+  robustness analysis will be very imprecise. The filter is unchanged.
+
+The mean contrasts of the pilot are computed after this entry is committed. They do not change
+the smallest effect or the sample size.

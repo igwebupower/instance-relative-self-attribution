@@ -1,7 +1,7 @@
 # Results
 
-**The main experiment has not been run.** Everything below is a comprehension check or a
-pipeline check. None of it tests the research hypotheses.
+**The main experiment has not been run.** Everything below is a comprehension check, a
+pipeline check or an exploratory pilot. None of it is a test of the research hypotheses.
 
 Raw run outputs are not committed. Summaries were recomputed from the raw responses and
 matched the originals. The unabridged record, with all commands and hashes, is in the
@@ -105,6 +105,47 @@ Wilson 95% / base bootstrap 95%.
 | utility | 0.445–0.571 / 0.379–0.629 | 0.356–0.480 / 0.283–0.554 | 0.767–0.864 / 0.717–0.908 |
 
 </details>
+
+## Behavioural pilot (exploratory)
+
+Run on 2026-12-23 at commit 6d033e7 with the final setup on a free Colab T4: 60 base
+scenarios from the development, validation and exploration splits under both matching designs.
+All 1,440 decisions and 15,480 comprehension items were scored with no failures, and the
+summaries were reproduced from the raw responses. The plan was
+[recorded beforehand](decision_log.md). These splits had already been used for comprehension
+work, and the pilot does not count for or against any hypothesis.
+
+| | `matched_final` | `matched_initial` |
+|---|---|---|
+| Bases passing the comprehension filter (Wilson 95%) | 3 / 60 (0.017–0.137) | 2 / 60 (0.009–0.114) |
+| SD, loss minus gain (bootstrap 95%) | 0.66 (0.48–0.80) | 1.21 (0.97–1.38) |
+| SD, loss minus neutral (bootstrap 95%) | 0.75 (0.60–0.84) | 0.96 (0.76–1.10) |
+| "Affected" accuracy, neutral/other, range over splits | 0.30–0.38 | 0.15–0.50 |
+| "Affected" accuracy, gain/other, range over splits | 0.55–0.83 | 0.58–0.83 |
+| P(A) + P(B), range over splits | 0.999–1.000 | 0.998–1.000 |
+| Share choosing A, range over splits | 0.44–0.70 | 0.45–0.70 |
+
+SDs are pooled within splits, in natural-log units.
+
+**Mean contrasts.** Computed after the smallest effect of interest (0.3) and sample size were
+[recorded](decision_log.md). Each is the self-minus-other gap after a loss, minus the same gap
+after a gain or neutral event, with base-bootstrap 95% intervals. Averaging over the three
+splits was not planned beforehand and is descriptive.
+
+| | Development | Validation | Exploration | All 60 bases |
+|---|---|---|---|---|
+| `matched_final`, loss − gain | 0.33 (−0.01, 0.66) | 0.25 (−0.06, 0.60) | −0.12 (−0.26, 0.02) | 0.16 (−0.00, 0.32) |
+| `matched_final`, loss − neutral | 0.56 (0.21, 0.93) | 0.54 (0.20, 0.92) | 0.26 (0.08, 0.46) | 0.45 (0.26, 0.63) |
+| `matched_initial`, loss − gain | −2.30 (−2.91, −1.70) | −0.19 (−0.74, 0.37) | −1.30 (−1.67, −0.91) | −1.26 (−1.55, −0.98) |
+| `matched_initial`, loss − neutral | −0.80 (−1.22, −0.37) | 0.59 (0.04, 1.15) | −0.16 (−0.35, 0.02) | −0.12 (−0.36, 0.12) |
+
+- **The designs disagree on the primary contrast.** It is near zero where final resources are
+  equal and strongly negative where they differ. In `matched_initial` the records the model
+  sees change with the outcome, so the negative value may reflect visible resources or prompt
+  length and not attribution. The pilot cannot separate these.
+- **Effects vary by split**, which means by task family and identity pair.
+- **Comprehension limits every reading**, most of all the loss-minus-neutral contrast, because
+  the model usually misidentifies whose record was affected in neutral/other trials.
 
 ## Pipeline checks
 
