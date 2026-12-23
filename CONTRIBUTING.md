@@ -27,5 +27,7 @@ That needs a new schema version and a decision-log entry, not only new checksums
 - Report null results, failed runs and unmet criteria in [results](docs/results.md).
 - Keep ground truth out of model inputs, and keep all variants of a base scenario in one split.
 - Do not score the `held_out` or `confirmation` splits before the protocol is frozen.
+- Never commit or post the private confirmation seed, or data generated from it, before the
+  results are published.
 - Label mock output and pipeline checks as such. They are never evidence.
 - Do not commit credentials, model weights or anything under `artifacts/`.

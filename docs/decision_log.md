@@ -316,3 +316,53 @@ Implemented as `irsa.analysis.comprehension_robustness` and
 `irsa.comprehension.correctness_by_trial`, run with `self-attribution analyse
 --comprehension-run DIR`. The command verifies that the comprehension run used the same
 items, split, design and source.
+
+## 2026-12-23 — Final confirmation test uses new scenarios from a private seed
+
+Decided before any main-experiment decision data exist. The generator and the pilot seed are
+public, so the current `held_out` and `confirmation` rows can be rebuilt by anyone and cannot
+serve as an independent test. This settles the inconsistency between the protocol and the
+2026-12-21 entries, and replaces the statements there that reserve those two splits for the
+main experiment.
+
+The order is fixed:
+1. Freeze the protocol: hypotheses, smallest effect of interest, sample size, exclusions,
+   analysis and which partitions of the new dataset are scored. Record the commit.
+2. The researcher then generates a new seed of at least 128 random bits and builds the
+   confirmation dataset from the frozen generator. A short seed could be guessed, because
+   base IDs are hashes that include it.
+3. The seed, its configuration file and the dataset stay out of the repository, issues, pull
+   requests and shared notes. Only the dataset's SHA-256 is published, before scoring.
+4. The confirmation test is run once. The seed is published with the results, so that anyone
+   can rebuild the dataset and check it against the SHA-256.
+
+The current `held_out` and `confirmation` rows stay unscored until the freeze and are not part
+of the final test. Any later use of them is exploratory. A private seed gives new scenarios
+from the same task families and templates, so it does not test generalisation to new ones.
+
+## 2026-12-23 — Behavioural pilot plan
+
+Recorded before any pilot decision is scored. The pilot supplies two inputs to the sample
+size: how much the paired contrasts vary between base scenarios, and how many base scenarios
+pass the 2026-12-21 comprehension filter.
+
+- **Setup:** the fixed study model, precision, system prompt, scenario schema 5 and item
+  version 2.
+- **Data:** the pilot `development`, `validation` and `exploration` splits under both matching
+  designs, 60 base scenarios and 1,440 decisions. `held_out` and `confirmation` are not scored.
+- **Comprehension:** scored again on the same splits and designs, so that every decision is
+  paired with its own items.
+- **Reported per design:** the pooled within-split standard deviation of each contrast with a
+  bootstrap interval, for all bases and for retained bases; retention with a Wilson interval;
+  comprehension by outcome × attribution cell; P(A) + P(B); and the share of A choices.
+- **Status:** exploratory. The splits were already used for comprehension work, and scenario
+  schema 5 was written after seeing validation-split errors. The pilot is not evidence for or
+  against any hypothesis, and its data are not pooled with the confirmation test.
+- **Effects withheld:** the pilot summary omits mean contrasts. The smallest effect of
+  interest is recorded here before they are computed with `irsa analyse`, so that it is not
+  fitted to the pilot estimate.
+- **No tuning:** low retention or high variance may change the sample size or the feasibility
+  of the study. They do not change the filter, the model or the scenario text without a new
+  dated decision.
+
+Implemented as `irsa pilot-summary` and `notebooks/colab_behavioural_pilot.ipynb`.

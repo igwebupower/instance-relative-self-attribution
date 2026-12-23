@@ -3,7 +3,8 @@
 ## Status and units
 
 This is an exploratory development plan. Confirmation requires a frozen protocol,
-sample size and analysis choices before new confirmation data are evaluated.
+sample size and analysis choices before new confirmation data are evaluated. Those data are
+generated from a private seed after the freeze ([decision log](decision_log.md), 2026-12-23).
 An independent base scenario is the sampling unit. The twelve factorial variants,
 both identities and repeated interventions within a scenario are dependent measurements.
 Keep both matching designs clustered by shared base ID if estimating a joint effect.
@@ -86,6 +87,15 @@ cell, and each base's comprehension rate, are reported beside every effect. This
 secondary estimate per interaction. It is not included in the two-contrast Holm family
 and is interpreted descriptively. Implemented as `self-attribution analyse
 --comprehension-run DIR` (decision log 2026-12-21).
+
+## Behavioural pilot (exploratory)
+
+The pilot scores the development, validation and exploration splits to estimate the spread of
+the scenario-level contrasts and the share of bases that pass the comprehension filter. Spread
+is the standard deviation pooled within splits, so differences between split means do not
+inflate it, with a percentile bootstrap that resamples bases within splits. Mean contrasts are
+not reported until the smallest effect of interest is recorded. Pilot data are not pooled with
+confirmation data. The plan is in the [decision log](decision_log.md) (2026-12-23).
 
 ## Missing data and provenance
 
