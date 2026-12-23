@@ -3,11 +3,9 @@
 This describes the current development design, scenario schema 5. It is not yet frozen for
 confirmation.
 
-> **Unresolved: status of the confirmation split.** This protocol treats
-> confirmation-labelled rows as development fixtures and requires new scenarios for
-> independent confirmation. The [decision log](decision_log.md) (2026-12-21) instead keeps
-> the current `confirmation` and `held_out` splits reserved for the main experiment. This
-> must be settled before the main run. Neither split has been scored by a model.
+> **Confirmation data.** The final test uses new scenarios generated from a private seed
+> after the protocol is frozen, not the `confirmation` rows described here. See the
+> [decision log](decision_log.md) (2026-12-23).
 
 ## Conditions
 
@@ -68,11 +66,12 @@ one identity pair, and all twelve trials of a base stay together.
 | `development` | K7 / M4 | Comprehension and pipeline checks |
 | `exploration` | R2 / T9 | Comprehension |
 | `validation` | A3 / B8 | Comprehension |
-| `held_out` | D6 / F1 | Not scored |
-| `confirmation` | P4 / Q8 | Not scored |
+| `held_out` | D6 / F1 | Not scored; not used in the final test |
+| `confirmation` | P4 / Q8 | Not scored; not used in the final test |
 
-The generator and pilot seed are public, so these splits are reserved by convention and are
-not secret.
+The behavioural pilot uses the first three splits. The generator and pilot seed are public,
+so the last two are unscored by convention, not secret. Neither is scored before the protocol
+is frozen.
 
 ## Counterbalancing
 

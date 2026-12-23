@@ -45,6 +45,7 @@ repository, check the dataset checksums and offer the outputs as a download.
 | Notebook | Purpose | |
 |---|---|---|
 | `colab_comprehension.ipynb` | Comprehension of the study model on the exploration split | [Open in Colab](https://colab.research.google.com/github/igwebupower/instance-relative-self-attribution/blob/main/notebooks/colab_comprehension.ipynb) |
+| `colab_behavioural_pilot.ipynb` | Exploratory behavioural pilot: contrast spread and comprehension retention | [Open in Colab](https://colab.research.google.com/github/igwebupower/instance-relative-self-attribution/blob/main/notebooks/colab_behavioural_pilot.ipynb) |
 | `colab_gpu_checks.ipynb` | Lens and scoring pipeline check, Qwen2.5-1.5B-Instruct | [Open in Colab](https://colab.research.google.com/github/igwebupower/instance-relative-self-attribution/blob/main/notebooks/colab_gpu_checks.ipynb) |
 | `colab_lens_3b_check.ipynb` | Lens feasibility, Qwen2.5-3B-Instruct | [Open in Colab](https://colab.research.google.com/github/igwebupower/instance-relative-self-attribution/blob/main/notebooks/colab_lens_3b_check.ipynb) |
 
@@ -65,6 +66,12 @@ uv run irsa comprehension-summary --dataset $DATA --run-dir $RUN \
 
 To include the pre-specified robustness analysis, pass a matching comprehension run to
 `irsa analyse --comprehension-run`.
+
+`irsa pilot-summary --runs-dir DIR` reads one design's pilot runs from
+`DIR/{split}-decision` and `DIR/{split}-comprehension`.
+
+The confirmation dataset is not reproducible from this repository until its seed is published
+with the results. Its SHA-256 is published before scoring.
 
 ## Run records
 

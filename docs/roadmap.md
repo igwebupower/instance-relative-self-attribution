@@ -23,11 +23,15 @@ result is a valid outcome.
 
 ## Next, before the main experiment
 
-1. Settle whether the current confirmation split may be used for the final test (see the
-   [protocol](experimental_protocol.md)).
-2. Choose the prompt count for the research lens.
-3. Run a simulation-based power analysis with a pre-specified smallest effect of interest.
-4. Freeze the confirmation protocol: hypotheses, exclusions and analysis choices.
+1. Run the [behavioural pilot](reproducibility.md#model-runs) on the development, validation
+   and exploration splits. It is prepared and has not been run.
+2. Record the smallest effect of interest, then run a simulation-based power analysis with
+   the pilot variance and comprehension retention.
+3. Freeze the confirmation protocol: hypotheses, sample size, exclusions and analysis choices.
+4. Generate new confirmation scenarios from a private seed and run the test once
+   ([decision log](decision_log.md), 2026-12-23).
+
+The research lens prompt count is needed only for the representation work (G5).
 
 ## Later
 
@@ -43,6 +47,5 @@ baselines. Test them on unseen identities and templates.
 with no-op, random and unrelated-direction controls. Use Jacobian lens interventions only
 where the reference implementation supports them.
 
-**Confirmation (G7).** Generate independent scenarios after the freeze, replicate on a larger
-model and another model family if resources allow, and publish the write-up with bounded
-claims.
+**Replication (G7).** Replicate on a larger model and another model family if resources allow,
+and publish the write-up with bounded claims.

@@ -70,6 +70,19 @@ def main() -> None:
         help="Comprehension run on the same dataset and split; adds the pre-specified "
         "comprehension robustness analysis (secondary)",
     )
+    pilot = commands.add_parser(
+        "pilot-summary",
+        help="Contrast spread and comprehension retention for the behavioural pilot runs",
+    )
+    pilot.add_argument("--dataset", type=Path, required=True)
+    pilot.add_argument(
+        "--runs-dir",
+        type=Path,
+        required=True,
+        help="Directory holding {split}-decision and {split}-comprehension runs",
+    )
+    pilot.add_argument("--design", choices=("matched_initial", "matched_final"), required=True)
+    pilot.add_argument("--seed", type=int, default=1729)
     report = commands.add_parser("report")
     report.add_argument("--run-dir", type=Path, required=True)
     tokenizer = commands.add_parser(
@@ -163,6 +176,13 @@ def main() -> None:
                 comprehension_dir=args.comprehension_run,
             )
             write_json(args.run_dir / "metrics.json", result)
+        elif args.command == "pilot-summary":
+            from irsa.pilot import pilot_summary
+
+            result = pilot_summary(
+                read_dataset(args.dataset), args.runs_dir, design=args.design, seed=args.seed
+            )
+            write_json(args.runs_dir / "pilot_summary.json", result)
         elif args.command == "tokenizer-check":
             from irsa.model_adapter import load_tokenizer, tokenizer_report
 
