@@ -1,4 +1,4 @@
-# Initial statistical analysis plan
+# Statistical analysis plan
 
 ## Status and units
 
@@ -98,7 +98,7 @@ probabilities, duplicates, unknown trial IDs and mixed mock/model sources raise 
 
 CLI analysis verifies dataset and response provenance against the run manifest. Reports
 refuse stale results after responses change. Mock runs and reports remain labelled
-as non-empirical fixtures. No real model score is currently available.
+as non-empirical fixtures. The main experiment has not been scored.
 
 ## Remaining confirmation work
 

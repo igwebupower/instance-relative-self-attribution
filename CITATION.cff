@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: If you use this work, please cite it as below.
+title: "When Does a Loss Become My Loss? Instance-relative self-attribution in language models"
+type: software
+authors:
+  - given-names: John
+    family-names: I
+version: 0.1.0
+license: MIT
+repository-code: https://github.com/igwebupower/instance-relative-self-attribution

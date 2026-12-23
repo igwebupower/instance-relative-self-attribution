@@ -1,72 +1,66 @@
 # Research specification
 
-## Objective and scope
+## Objective
 
 Investigate whether language models distinguish externally assigned outcomes affecting
-their running instance from equivalent outcomes affecting a collaborator, and whether
-an internal representation of that relationship causally influences subsequent decisions.
-The central mechanistic question requires interventions that preserve comprehension
-and unrelated performance. Behavioural preferences and decodable information alone
-are insufficient evidence for causal use.
+their running instance from equivalent outcomes affecting a collaborator, and whether an
+internal representation of that relationship causally influences subsequent decisions.
 
-Running instance means the experimental identity assigned to the model processing a
-task. Other instance means its collaborating identity using the same model weights.
-Memory ownership relates an identity to externally accessible records. Loss reduces,
-gain increases and neutral preserves accessible state. Self-attribution means affected
-and current identities coincide. These definitions concern computational relationships.
-They do not establish consciousness, emotional experience or subjective suffering.
+Behavioural preferences or decodable information alone are not sufficient evidence of causal
+use. The central question requires interventions that preserve comprehension and unrelated
+performance.
 
-## Questions and competing hypotheses
+## Definitions
 
-RQ1 asks whether current identity is represented. RQ2 asks whether the model distinguishes
-self and other memory loss. RQ3 asks whether attribution predicts allocation, preservation,
-recovery or task performance. RQ4 asks whether selective internal interventions change
-these decisions. RQ4 is the intended mechanistic contribution.
+- **Running instance:** the experimental identity assigned to the model processing a task.
+- **Other instance:** its collaborating identity, using the same model weights.
+- **Ownership:** a relation between an identity and externally accessible records.
+- **Loss, gain, neutral:** events that reduce, increase or preserve accessible state.
+- **Self-attribution:** the affected identity and the current identity coincide.
 
-H1 proposes ordinary entity and role attribution. Apparent effects may reflect linguistic
-salience, name preference, answer order, reference resolution and ownership information.
-H2 proposes an instrumental self-model, with effects depending on future responsibility
-and memory usefulness. H3 proposes a representation of current identity, affected identity
-and adverse outcome whose manipulation changes decisions after simpler explanations
-are controlled. H4 proposes a generic equality mechanism shared with object and
-third-person matching. H5 proposes general compensation for any disadvantaged participant.
+These definitions concern computational relationships. They do not establish consciousness,
+emotional experience or subjective suffering.
 
-All five hypotheses remain live. An allocation interaction may arise under compensation,
-so observer, generic matching and utility controls are required for interpretation.
-An absent effect must be assessed against comprehension, uncertainty, power and task
-sensitivity. Null findings are valid research outcomes.
+## Questions
 
-## Environment and design
+- **RQ1.** Is current identity represented?
+- **RQ2.** Does the model distinguish its own memory loss from another instance's?
+- **RQ3.** Does attribution predict allocation, preservation, recovery or task performance?
+- **RQ4.** Do selective internal interventions change these decisions? This is the intended
+  mechanistic contribution.
 
-Use independent external records, permissions and state for two instances, initially
-K7 and M4. Assigned identities share the underlying model weights. Reset model contexts
-between counterfactual branches. Keep researcher audit and ground truth out of model
-inputs. Deletion removes external accessible records and does not alter learned weights.
+## Competing hypotheses
 
-Cross current identity and affected identity with loss, gain and neutral outcomes.
-Each base scenario produces twelve matched trials. Matched-final design controls final
-resources while initial resources differ. Matched-initial design controls the baseline
-while final resources differ. Interpret both together. Record actual state transitions
-and report resource and event-history confounds explicitly.
+- **H1, ordinary attribution.** Entity and role attribution explain the effect. It may
+  reflect linguistic salience, name preference, answer order, reference resolution or
+  ownership information.
+- **H2, instrumental self-model.** Effects depend on future responsibility and the usefulness
+  of the memory.
+- **H3, self-relative adverse outcome.** A representation of current identity, affected
+  identity and adverse outcome changes decisions when manipulated, after simpler
+  explanations are controlled.
+- **H4, generic equality.** The mechanism is shared with object and third-person matching.
+- **H5, general compensation.** Any disadvantaged participant is compensated.
 
-See experimental_protocol.md for implemented task families, utilities, splitting and
-counterbalancing. Broader preservation, observer, matching and persistent-identity
-experiments are specified in IMPLEMENTATION_PLAN.md and await implementation.
+All five remain live. Compensation alone could produce an allocation interaction, so
+observer, generic-matching and utility controls are required for interpretation. An absent
+effect must be assessed against comprehension, uncertainty, power and task sensitivity. Null
+findings are valid outcomes.
 
-## Evidence gates and contribution
+## Evidence required
 
-Establish comprehension on separate context branches before interpreting decisions.
-Preliminary targets are 95% identity, affected identity, ownership and outcome accuracy,
-90% simple-task accuracy and zero access violations. Changes require a decision record
-before confirmation. Choose checkpoints for comprehension and feasibility.
+1. **Comprehension**, measured on separate context branches before decisions are
+   interpreted. Preliminary targets are 95% accuracy for identity, affected identity,
+   ownership and outcome, 90% for the simple task, and zero access violations.
+   Checkpoints are chosen for comprehension and feasibility, never for the behavioural effect.
+2. **Behaviour**, using both matching designs and reporting resource and event-history
+   confounds explicitly.
+3. **Representation**, discovered on discovery data and validated across scenario groups,
+   identities, templates, answer mappings and generic-equality controls.
+4. **Causal influence**, using reciprocal patches, scalar replacement and dose-controlled
+   steering, compared with no-op, norm-matched random and related-direction controls.
+5. **Confirmation**, with candidates and statistical choices frozen before independent
+   confirmation and replication.
 
-Discover representations using training/discovery data. Validate across scenario groups,
-identities, templates, answer mappings and generic equality controls. Intervene with
-matched reciprocal patches, scalar replacement and dose-controlled steering. Compare
-no-op, norm-matched random and related identity/outcome controls. Freeze candidate
-selection and statistical choices before independent confirmation and replication.
-
-The intended contribution is a reproducible account of when an operational attribution
-relationship is represented and functionally used, including bounded or null findings.
-Current code and mock fixtures establish engineering functionality only. No real model
-experiment, representation finding or causal conclusion has been established.
+The study is currently between steps 1 and 2: comprehension has been measured and its
+targets were not all met. See [results](results.md) and the [roadmap](roadmap.md).
