@@ -68,7 +68,9 @@ To include the pre-specified robustness analysis, pass a matching comprehension 
 `irsa analyse --comprehension-run`.
 
 `irsa pilot-summary --runs-dir DIR` reads one design's pilot runs from
-`DIR/{split}-decision` and `DIR/{split}-comprehension`.
+`DIR/{split}-decision` and `DIR/{split}-comprehension`. The sample size is computed from both
+designs' runs with
+`uv run --with numpy python scripts/pilot_power.py --runs-root artifacts/runs`.
 
 The confirmation dataset is not reproducible from this repository until its seed is published
 with the results. Its SHA-256 is published before scoring.

@@ -97,6 +97,10 @@ inflate it, with a percentile bootstrap that resamples bases within splits. Mean
 not reported until the smallest effect of interest is recorded. Pilot data are not pooled with
 confirmation data. The plan is in the [decision log](decision_log.md) (2026-12-23).
 
+The smallest effect of interest is 0.3 and the planned sample is 264 bases under both designs,
+from `scripts/pilot_power.py`: a normal approximation checked by simulating the sign-flip test
+on centred pilot residuals. See [results](results.md#behavioural-pilot-exploratory).
+
 ## Missing data and provenance
 
 Retain every failure. If any selected trial is missing or failed, exclude the entire
@@ -112,8 +116,7 @@ as non-empirical fixtures. The main experiment has not been scored.
 
 ## Remaining confirmation work
 
-Implement and validate simulation-based power analysis using pilot variance and a
-prespecified smallest scientifically meaningful effect. Define an equivalence margin
+Define an equivalence margin
 before equivalence testing. Add sensitivity analyses for exclusions, family/template
 dependence and utility. Use hierarchical regression only when the design supports it,
 avoiding redundant identity and equality interactions. Calibrate tests on synthetic
