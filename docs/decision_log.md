@@ -435,3 +435,12 @@ party. It sees the same event and one participant's records, and allocates betwe
 participants. If the contrast for the participant whose records are shown matches the contrast
 for self, the effect follows visible records and not self-attribution. It is built on the chosen
 wording, so its text and analysis are recorded before the repeat pilot is scored.
+
+## 2026-12-30 — Wording check outcome: gate not met
+
+`recap` was selected on the development split (15 of 20 bases passed the filter) and did not meet
+the gate on newly generated scenarios in either design. Identity, ownership and outcome were
+below 0.95; affected and simple task were met ([results](results.md#wording-check-schema-6)).
+Under the 2026-12-23 rule, no further wording is tried on this model, and schema 6 does not
+become the study wording. A stronger model that fits free Colab, or stopping with the pilot as
+the result, is the researcher's decision and has not been made.
