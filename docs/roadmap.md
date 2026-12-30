@@ -30,9 +30,9 @@ effect of interest (0.3) and sample size (264 bases) are
 
 The [wording check](results.md#wording-check-schema-6) did not meet the comprehension gate.
 
-1. Choose between a stronger model that fits free Colab and stopping with the pilot as the
-   result.
-2. If a model meets the gate, add the observer control and repeat the behavioural pilot.
+1. Run the [Qwen3-4B check](reproducibility.md#model-runs). If it does not meet the gate, write
+   up the pilot as the result.
+2. If it does, add the observer control and repeat the behavioural pilot.
 3. Freeze the confirmation protocol: hypotheses, partitions scored, exclusions and analysis,
    including the rule that both matching designs must agree.
 4. Generate new confirmation scenarios from a private seed and run the test once

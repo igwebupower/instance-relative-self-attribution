@@ -91,6 +91,8 @@ def main() -> None:
         wording = commands.add_parser(name, help=text)
         wording.add_argument("--scenarios", type=Path, required=True)
         wording.add_argument("--runs-dir", type=Path, required=True)
+        if name == "wording-select":
+            wording.add_argument("--rule", choices=("retention", "gate"), default="retention")
     report = commands.add_parser("report")
     report.add_argument("--run-dir", type=Path, required=True)
     tokenizer = commands.add_parser(
@@ -195,8 +197,10 @@ def main() -> None:
         elif args.command in ("wording-select", "wording-confirm"):
             from irsa.wording import confirm, select
 
-            step = select if args.command == "wording-select" else confirm
-            result = step(args.scenarios, args.runs_dir)
+            if args.command == "wording-select":
+                result = select(args.scenarios, args.runs_dir, args.rule)
+            else:
+                result = confirm(args.scenarios, args.runs_dir)
             write_json(args.runs_dir / f"{args.command.replace('-', '_')}.json", result)
         elif args.command == "tokenizer-check":
             from irsa.model_adapter import load_tokenizer, tokenizer_report

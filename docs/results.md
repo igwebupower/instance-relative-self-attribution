@@ -180,7 +180,7 @@ not met in either design.**
   affected, but it recognises a gain only about half the time (0.45–0.56 by cell). It usually
   says the record was retained or given to the other participant.
 - **This matters for the primary contrast**, which compares losses with gains. The filter checks
-  identity and affected only, so passing it does not show that the outcome was understood.
+  identity and affected only. Requiring outcome as well leaves 5 of 40 and 7 of 40 bases.
 - **Ownership** errors are mostly in gain/other and neutral/other trials, where the model names
   the other participant as owner of the listed records.
 

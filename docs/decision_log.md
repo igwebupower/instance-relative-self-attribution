@@ -442,5 +442,33 @@ wording, so its text and analysis are recorded before the repeat pilot is scored
 the gate on newly generated scenarios in either design. Identity, ownership and outcome were
 below 0.95; affected and simple task were met ([results](results.md#wording-check-schema-6)).
 Under the 2026-12-23 rule, no further wording is tried on this model, and schema 6 does not
-become the study wording. A stronger model that fits free Colab, or stopping with the pilot as
-the result, is the researcher's decision and has not been made.
+become the study wording. Of the bases that passed the filter, only 5 of 40 and 7 of 40 also
+answered outcome correctly in all twelve trials.
+
+## 2026-12-30 — Stronger model check: Qwen3-4B, and its decision rule
+
+The researcher chose to test one stronger model rather than stop. This is recorded before any
+item is scored on it. It is post hoc to the pilot and to the wording check.
+
+- **Model:** Qwen/Qwen3-4B at 1cfa9a7208912126459214e8b04321603b3df60c, Apache-2.0, float16 on
+  the free T4. The weights are about 8 GB. It was chosen for size, license and support in the
+  pinned Transformers range, before any measurement on these scenarios.
+- **Prompt:** the empty system prompt is unchanged. Thinking is disabled by adding the text the
+  model's own chat template adds for that setting, an empty `<think>` block. The notebook stops
+  if the two differ. Scoring reads the next token, so reasoning before the answer is not tested.
+- **Selection:** schema 5 and the three schema 6 wordings, comprehension only, on the pilot
+  `development` split, `matched_final`. The wording that meets the most of the five G3 accuracy
+  targets is chosen; ties go to the best worst margin to a target, then the most bases passing
+  the filter, then the order schema 5, `event_last`, `event_last_named`, `recap`. The earlier
+  rule ranked by the filter alone and so ignored the outcome errors `recap` caused. The same
+  wordings are reused and no new one is written.
+- **Confirmation:** the chosen wording is scored once on scenarios new to both models (public
+  seed 20261230, `validation` and `exploration`, 40 bases per design). The gate is unchanged:
+  every G3 criterion in both designs, and no failed items.
+- **Also reported:** bases that pass the filter and answer outcome correctly in all twelve
+  trials. Whether the main test's filter should include outcome is decided at the freeze.
+
+If the gate is met, Qwen3-4B with that wording becomes the study setup. The behavioural pilot is
+repeated on it with the observer control, the sample size is recomputed and lens feasibility is
+rechecked. The smallest effect of interest stays 0.3. If the gate is not met, no further model
+or wording is tried, and the pilot is written up as the result.
