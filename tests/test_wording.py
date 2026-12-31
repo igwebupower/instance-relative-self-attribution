@@ -6,7 +6,7 @@ import pytest
 from irsa.comprehension import build_items
 from irsa.dataset import DESIGNS, WORDINGS, generate, save, validate
 from irsa.runs import MockAdapter, execute, write_json
-from irsa.wording import CONFIRMATION_SPLITS, confirm, select
+from irsa.wording import CONFIRMATION_SPLITS, RULES, SCHEMA_5, confirm, select
 
 BASES = 10
 
@@ -106,8 +106,39 @@ def test_select_then_confirm(datasets, tmp_path):
     report = confirm(scenarios, runs)
     assert report["meets_gate"] is True
     assert report["designs"]["matched_final"]["retained_base_scenarios"] == 4
+    assert report["designs"]["matched_final"]["retained_with_outcome"] == 4
     assert "mean" not in json.dumps(report["designs"]["matched_final"]["accuracy"])
 
     save(generate(BASES * 12, 52, "matched_final", "recap"), scenarios / "confirm-matched_final")
     with pytest.raises(ValueError, match="chosen wording"):
         confirm(scenarios, runs)
+
+
+def test_gate_rule_counts_outcome_errors_and_can_choose_schema_5(datasets, tmp_path):
+    scenarios, runs = tmp_path / "scenarios", tmp_path / "runs"
+    for name in RULES["gate"]:
+        rows = datasets[None if name == SCHEMA_5 else name]
+        save(rows, scenarios / f"select-{name}")
+        items = build_items(rows)
+        # Schema 5 misses one identity item; every other candidate misses all outcomes.
+        category = "identity" if name == SCHEMA_5 else "outcome"
+        missed = [
+            i["visible"]["prompt"]
+            for i in items
+            if i["category"] == category and i["split"] == "development"
+        ]
+        execute(
+            items,
+            runs / f"select-{name}",
+            Reader(items, missed[:1] if name == SCHEMA_5 else missed),
+            split="development",
+            design="matched_final",
+            task="comprehension",
+        )
+    by_retention = select(scenarios, runs)
+    assert by_retention["candidates"]["recap"]["retained_base_scenarios"] == 2
+    result = select(scenarios, runs, "gate")
+    assert result["chosen"] == SCHEMA_5
+    assert result["candidates"][SCHEMA_5]["targets_met"] == 5
+    assert result["candidates"]["recap"]["targets_met"] == 4
+    assert result["candidates"]["recap"]["worst_margin"] == pytest.approx(-0.95)

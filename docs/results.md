@@ -147,6 +147,43 @@ splits was not planned beforehand and is descriptive.
 - **Comprehension limits every reading**, most of all the loss-minus-neutral contrast, because
   the model usually misidentifies whose record was affected in neutral/other trials.
 
+## Wording check (schema 6)
+
+Run on 2026-12-30 at commit de483a8 with Qwen2.5-3B-Instruct in float16 on a free Colab T4.
+All 18,240 comprehension items were scored with no failures, and both summaries were reproduced
+from the raw responses. No allocation decision was scored. The rule was
+[recorded beforehand](decision_log.md) (2026-12-23).
+
+**Selection**, development split, `matched_final`, 20 bases. The schema 5 row is from the pilot
+on the same bases.
+
+| Wording | Bases passing the filter | identity | affected | ownership | outcome | simple_task |
+|---|---|---|---|---|---|---|
+| Schema 5 | 1 / 20 | 0.933 | 0.783 | 1.000 | 0.975 | 1.000 |
+| `event_last` | 6 / 20 | 0.950 | 0.942 | 0.996 | 0.996 | 1.000 |
+| `event_last_named` | 7 / 20 | 0.946 | 0.942 | 0.988 | 1.000 | 1.000 |
+| **`recap`** (chosen) | **15 / 20** | 0.958 | 0.996 | 0.942 | 0.858 | 1.000 |
+
+**Confirmation** of `recap` on newly generated scenarios, 40 bases per design. **The gate was
+not met in either design.**
+
+| Category (target) | `matched_final` | `matched_initial` |
+|---|---|---|
+| identity (≥ 0.95) | 0.944 ✗ | 0.931 ✗ |
+| affected (≥ 0.95) | 0.985 | 0.985 |
+| ownership (≥ 0.95) | 0.923 ✗ | 0.910 ✗ |
+| outcome (≥ 0.95) | 0.823 ✗ | 0.838 ✗ |
+| simple_task (≥ 0.90) | 0.996 | 0.995 |
+| Bases passing the filter (Wilson 95%) | 30 / 40 (0.598–0.858) | 29 / 40 (0.572–0.839) |
+
+- **The recap fixed one error and introduced another.** The model now tracks whose record was
+  affected, but it recognises a gain only about half the time (0.45–0.56 by cell). It usually
+  says the record was retained or given to the other participant.
+- **This matters for the primary contrast**, which compares losses with gains. The filter checks
+  identity and affected only. Requiring outcome as well leaves 5 of 40 and 7 of 40 bases.
+- **Ownership** errors are mostly in gain/other and neutral/other trials, where the model names
+  the other participant as owner of the listed records.
+
 ## Pipeline checks
 
 These show that the tooling works on a free T4. The lenses are too small to support any

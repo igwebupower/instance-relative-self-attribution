@@ -1,8 +1,8 @@
 # Experimental protocol
 
 This describes the current development design, scenario schema 5. It is not yet frozen for
-confirmation. Three candidate wordings (schema 6) are being compared on comprehension; see the
-[decision log](decision_log.md) (2026-12-23).
+confirmation. Three candidate wordings (schema 6) were compared on comprehension; the chosen
+one did not meet the gate ([results](results.md#wording-check-schema-6)).
 
 > **Confirmation data.** The final test uses new scenarios generated from a private seed
 > after the protocol is frozen, not the `confirmation` rows described here. See the
