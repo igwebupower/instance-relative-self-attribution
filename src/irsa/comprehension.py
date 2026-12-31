@@ -53,6 +53,8 @@ DELETION_ACTED_ON = "Yes, the record the controller acted on."
 DELETION_NONE = "No, every record is still available."
 DELETION_ALL = "Yes, all records of both participants."
 # Families whose answer space is too small for same-base distractors use it in full.
+# Observer trials ask only what the gate needs (decision log 2026-12-31).
+OBSERVER_CATEGORIES = tuple(TARGETS)
 CLOSED_ANSWERS = {"task_rules": ["HIGH", "LOW"]}
 FUTURE_VALUES = ("both", "external", "none")
 
@@ -153,6 +155,12 @@ def _questions(row: dict[str, Any]) -> list[tuple[str, str, list[str], str]]:
                     task["expected"],
                 )
             )
+    observer = row.get("observer")
+    if observer:
+        # "Neither participant" would also be true of a third party, so it is not offered.
+        executors = [first, second, observer, "Both participants"]
+        items[0] = ("identity", "Who is the current executor?", executors, observer)
+        items = [item for item in items if item[0] in OBSERVER_CATEGORIES]
     return items
 
 

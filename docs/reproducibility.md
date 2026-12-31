@@ -44,10 +44,11 @@ repository, check the dataset checksums and offer the outputs as a download.
 
 | Notebook | Purpose | |
 |---|---|---|
-| `colab_comprehension.ipynb` | Comprehension of the study model on the exploration split | [Open in Colab](https://colab.research.google.com/github/igwebupower/instance-relative-self-attribution/blob/main/notebooks/colab_comprehension.ipynb) |
+| `colab_comprehension.ipynb` | Comprehension of Qwen2.5-3B-Instruct on the exploration split | [Open in Colab](https://colab.research.google.com/github/igwebupower/instance-relative-self-attribution/blob/main/notebooks/colab_comprehension.ipynb) |
 | `colab_behavioural_pilot.ipynb` | Exploratory behavioural pilot: contrast spread and comprehension retention | [Open in Colab](https://colab.research.google.com/github/igwebupower/instance-relative-self-attribution/blob/main/notebooks/colab_behavioural_pilot.ipynb) |
 | `colab_wording_check.ipynb` | Chooses and confirms a schema 6 wording on comprehension | [Open in Colab](https://colab.research.google.com/github/igwebupower/instance-relative-self-attribution/blob/main/notebooks/colab_wording_check.ipynb) |
 | `colab_model_check.ipynb` | Comprehension gate for Qwen3-4B | [Open in Colab](https://colab.research.google.com/github/igwebupower/instance-relative-self-attribution/blob/main/notebooks/colab_model_check.ipynb) |
+| `colab_repeat_pilot.ipynb` | Exploratory pilot on Qwen3-4B with the observer control | [Open in Colab](https://colab.research.google.com/github/igwebupower/instance-relative-self-attribution/blob/main/notebooks/colab_repeat_pilot.ipynb) |
 | `colab_gpu_checks.ipynb` | Lens and scoring pipeline check, Qwen2.5-1.5B-Instruct | [Open in Colab](https://colab.research.google.com/github/igwebupower/instance-relative-self-attribution/blob/main/notebooks/colab_gpu_checks.ipynb) |
 | `colab_lens_3b_check.ipynb` | Lens feasibility, Qwen2.5-3B-Instruct | [Open in Colab](https://colab.research.google.com/github/igwebupower/instance-relative-self-attribution/blob/main/notebooks/colab_lens_3b_check.ipynb) |
 
@@ -73,6 +74,11 @@ To include the pre-specified robustness analysis, pass a matching comprehension 
 `DIR/{split}-decision` and `DIR/{split}-comprehension`. The sample size is computed from both
 designs' runs with
 `uv run --with numpy python scripts/pilot_power.py --runs-root artifacts/runs`.
+
+The repeat pilot adds `--observer-dataset` and the `DIR/{split}-observer-{task}` runs. Its sample
+size uses `--prefix repeat`. `irsa pilot-effects` computes the mean contrasts and is run only after
+the sample size is recorded. The datasets come from `irsa generate --wording event_last_named`,
+with `--observer` for the control; the notebook checks their SHA-256.
 
 The confirmation dataset is not reproducible from this repository until its seed is published
 with the results. Its SHA-256 is published before scoring.
