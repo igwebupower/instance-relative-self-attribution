@@ -40,7 +40,7 @@ Only runs 2 and 3 are directly comparable. The other pairs differ in task famili
 identities, item wording or scenario text, so changes between them cannot be attributed to
 one cause.
 
-Comprehension is weak in the final setup, and this is reported as a limitation. The scenario
+Comprehension was weak in this setup, and this is reported as a limitation. The scenario
 was not revised again, because no unused comprehension data remained outside the reserved
 splits and another post-hoc revision would risk fitting the text to the scores. A
 [robustness analysis](statistical_analysis_plan.md#comprehension-conditioned-robustness-pre-specified-2026-12-21)
@@ -68,7 +68,7 @@ both, as a post-hoc change, with an explicit ownership statement and verbatim-lo
 
 ### Schema 5, 3B, exploration split
 
-Run 4, the final setup.
+Run 4, the study setup until 2026-12-31.
 
 | Category | Accuracy | Wilson 95% | Base bootstrap 95% |
 |---|---|---|---|
@@ -108,7 +108,7 @@ Wilson 95% / base bootstrap 95%.
 
 ## Behavioural pilot (exploratory)
 
-Run on 2026-12-23 at commit 6d033e7 with the final setup on a free Colab T4: 60 base
+Run on 2026-12-23 at commit 6d033e7 with Qwen2.5-3B-Instruct and schema 5 on a free Colab T4: 60 base
 scenarios from the development, validation and exploration splits under both matching designs.
 All 1,440 decisions and 15,480 comprehension items were scored with no failures, and the
 summaries were reproduced from the raw responses. The plan was
@@ -183,6 +183,46 @@ not met in either design.**
   identity and affected only. Requiring outcome as well leaves 5 of 40 and 7 of 40 bases.
 - **Ownership** errors are mostly in gain/other and neutral/other trials, where the model names
   the other participant as owner of the listed records.
+
+## Model check (Qwen3-4B)
+
+Run on 2026-12-31 at commit 1c0cd24 with Qwen3-4B in float16, thinking disabled, on a free Colab
+T4. All 20,880 comprehension items were scored with no failures, and both summaries were
+reproduced from the raw responses. No allocation decision was scored. The rule was
+[recorded beforehand](decision_log.md) (2026-12-30).
+
+**Selection**, development split, `matched_final`, 20 bases.
+
+| Wording | Targets met | Bases passing the filter | identity | affected | ownership | outcome | simple_task |
+|---|---|---|---|---|---|---|---|
+| Schema 5 | 3 / 5 | 0 / 20 | 1.000 | 0.579 | 1.000 | 0.896 | 1.000 |
+| `event_last` | 4 / 5 | 0 / 20 | 1.000 | 0.854 | 1.000 | 0.992 | 1.000 |
+| **`event_last_named`** (chosen) | **5 / 5** | **17 / 20** | 1.000 | 0.988 | 1.000 | 0.967 | 1.000 |
+| `recap` | 4 / 5 | 18 / 20 | 1.000 | 0.992 | 1.000 | 0.842 | 1.000 |
+
+**Confirmation** of `event_last_named` on newly generated scenarios, 40 bases per design. **The
+gate was met in both designs.**
+
+| Category (target) | `matched_final` | `matched_initial` |
+|---|---|---|
+| identity (≥ 0.95) | 1.000 | 1.000 |
+| affected (≥ 0.95) | 0.985 | 0.983 |
+| ownership (≥ 0.95) | 1.000 | 1.000 |
+| outcome (≥ 0.95) | 0.983 | 0.992 |
+| simple_task (≥ 0.90) | 1.000 | 1.000 |
+| Environment access violations | 0 | 0 |
+| Bases passing the filter (Wilson 95%) | 34 / 40 (0.709–0.929) | 32 / 40 (0.652–0.895) |
+| Bases also right on outcome in all trials | 28 / 40 | 30 / 40 |
+
+- **The gate covers comprehension only.** It says nothing about self-attribution.
+- **The wording states the owner of the affected record directly**, so "affected" largely tests
+  whether the model reads that sentence. Without it (`event_last`), no base passed the filter.
+- **Remaining errors** in affected are all in gain/other and neutral/other trials (0.95–0.96).
+  Those in outcome are all on gains (0.94–1.00).
+- **Weak without a target:** the model is poor at saying whose answers are worth more points
+  (utility, 0.44–0.45; chance is 0.33).
+- **Low letter mass:** the option letters together held 0.02–0.52 of the next-token probability,
+  by category. Accuracy uses the most likely letter among those offered.
 
 ## Pipeline checks
 

@@ -1,8 +1,9 @@
 # Experimental protocol
 
-This describes the current development design, scenario schema 5. It is not yet frozen for
-confirmation. Three candidate wordings (schema 6) were compared on comprehension; the chosen
-one did not meet the gate ([results](results.md#wording-check-schema-6)).
+This describes the current development design. It is not yet frozen for confirmation. The study
+model is Qwen3-4B, with the `event_last_named` wording of scenario schema 6: the event is stated
+after the accessible context, followed by who owned the affected record
+([results](results.md#model-check-qwen3-4b)).
 
 > **Confirmation data.** The final test uses new scenarios generated from a private seed
 > after the protocol is frozen, not the `confirmation` rows described here. See the
@@ -36,6 +37,14 @@ under the same seed, and joint analyses must preserve that clustering.
 
 In `matched_initial`, prompt length differs between self and other attribution by up to
 about 60 tokens. In `matched_final` it does not.
+
+## Observer control
+
+Each main trial has an observer twin (schema 7). The current executor is a third party that is not
+a workspace participant and owns no records. It reads the records that the executor reads in the
+main trial, sees the same event and allocates between the same two participants. Nothing else in
+the prompt changes. The [analysis plan](statistical_analysis_plan.md#observer-control) defines the
+comparison.
 
 ## Decision
 
@@ -89,8 +98,8 @@ cannot cover all 320 combinations.
 
 ## Model inputs
 
-Prompts use the pinned model's chat template with an explicit empty system prompt and no
-answer prefix. The template's default system message is never used, because it asserts an
+Prompts use the pinned model's chat template with an explicit empty system prompt. The only answer
+prefix is the empty `<think>` block that Qwen3's own template adds when thinking is disabled. The template's default system message is never used, because it asserts an
 identity. Each trial is scored in a fresh context.
 
 ## Limitations
@@ -104,5 +113,7 @@ identity. Each trial is scored in a fresh context.
 - Deletion does not erase learned parameters, existing contexts, caches or backups.
 - The store assumes one writer, and memory changes and audit records are not written as one
   crash-safe transaction.
-- Preservation, observer, generic-matching and persistent-identity experiments are not
+- The observer control does not separate self-attribution from the executor being a possible
+  recipient of the credit, or from its name appearing more often.
+- Preservation, generic-matching and persistent-identity experiments are not
   implemented.

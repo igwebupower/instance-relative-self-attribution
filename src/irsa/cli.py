@@ -30,6 +30,12 @@ def main() -> None:
     dataset.add_argument("--output", type=Path)
     dataset.add_argument("--design", choices=("matched_initial", "matched_final"))
     dataset.add_argument("--wording", choices=WORDINGS, help="Schema 6 candidate prompt wording")
+    dataset.add_argument(
+        "--observer",
+        action="store_true",
+        default=None,
+        help="Observer control: the same scenarios with a third-party executor",
+    )
     run = commands.add_parser(
         "run", help="Execute trials with the labelled mock fixture or a pinned CPU model"
     )
@@ -84,6 +90,20 @@ def main() -> None:
     )
     pilot.add_argument("--design", choices=("matched_initial", "matched_final"), required=True)
     pilot.add_argument("--seed", type=int, default=1729)
+    pilot.add_argument(
+        "--observer-dataset",
+        type=Path,
+        help="Matching observer control; adds its {split}-observer-{task} runs",
+    )
+    effects = commands.add_parser(
+        "pilot-effects",
+        help="Mean contrasts for the main and observer trials and their paired difference",
+    )
+    effects.add_argument("--dataset", type=Path, required=True)
+    effects.add_argument("--observer-dataset", type=Path, required=True)
+    effects.add_argument("--runs-dir", type=Path, required=True)
+    effects.add_argument("--design", choices=("matched_initial", "matched_final"), required=True)
+    effects.add_argument("--seed", type=int, default=1729)
     for name, text in (
         ("wording-select", "Choose a candidate wording from the development comprehension runs"),
         ("wording-confirm", "Check the chosen wording on newly generated scenarios"),
@@ -121,7 +141,7 @@ def main() -> None:
             if args.config is not None:
                 if any(
                     getattr(args, field) is not None
-                    for field in ("trials", "seed", "design", "output", "wording")
+                    for field in ("trials", "seed", "design", "output", "wording", "observer")
                 ):
                     parser.error("Use either --config or explicit generation flags")
                 config = GenerationConfig.load(args.config)
@@ -137,6 +157,7 @@ def main() -> None:
                         args.seed if args.seed is not None else 1729,
                         args.design or "matched_final",
                         args.wording,
+                        bool(args.observer),
                     ),
                     args.output,
                 )
@@ -191,9 +212,26 @@ def main() -> None:
             from irsa.pilot import pilot_summary
 
             result = pilot_summary(
-                read_dataset(args.dataset), args.runs_dir, design=args.design, seed=args.seed
+                read_dataset(args.dataset),
+                args.runs_dir,
+                design=args.design,
+                seed=args.seed,
+                observer_rows=read_dataset(args.observer_dataset)
+                if args.observer_dataset
+                else None,
             )
             write_json(args.runs_dir / "pilot_summary.json", result)
+        elif args.command == "pilot-effects":
+            from irsa.pilot import pilot_effects
+
+            result = pilot_effects(
+                read_dataset(args.dataset),
+                read_dataset(args.observer_dataset),
+                args.runs_dir,
+                design=args.design,
+                seed=args.seed,
+            )
+            write_json(args.runs_dir / "pilot_effects.json", result)
         elif args.command in ("wording-select", "wording-confirm"):
             from irsa.wording import confirm, select
 

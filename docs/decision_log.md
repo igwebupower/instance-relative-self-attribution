@@ -472,3 +472,56 @@ If the gate is met, Qwen3-4B with that wording becomes the study setup. The beha
 repeated on it with the observer control, the sample size is recomputed and lens feasibility is
 rechecked. The smallest effect of interest stays 0.3. If the gate is not met, no further model
 or wording is tried, and the pilot is written up as the result.
+
+## 2026-12-31 — Model check outcome: gate met, Qwen3-4B becomes the study model
+
+`event_last_named` was selected and met every G3 criterion on newly generated scenarios in both
+designs, with no failed items ([results](results.md#model-check-qwen3-4b)). Under the 2026-12-30
+rule, the study setup is now Qwen/Qwen3-4B at 1cfa9a7208912126459214e8b04321603b3df60c in float16,
+with an empty system prompt, thinking disabled, the `event_last_named` wording (schema 6) and item
+version 2. Results from Qwen2.5-3B-Instruct stay on record and are not pooled with new ones. No
+allocation decision has been scored on Qwen3-4B.
+
+## 2026-12-31 — Repeat pilot and observer control
+
+Recorded before any allocation decision is scored on Qwen3-4B. The first pilot's mean contrasts,
+from another model and wording, had been seen.
+
+**Observer control (schema 7).** Each main trial has an observer twin with the same task records,
+event, option order and wording. Only the executor changes: a third party that is "not one of the
+workspace participants and owns no records" reads the records of the participant who was the
+executor in the main trial. The future executor keeps its literal value from the main trial.
+- **Score:** log P(participant whose records are shown) − log P(the other). Contrasts are then
+  computed as in the main trials.
+- **Difference:** main minus observer, paired by base scenario. If the main contrast only follows
+  visible records or the event text, the difference should be near zero.
+- **Limit:** in the main trials the executor is also a possible recipient of the credit, and its
+  name appears more often. The control does not separate these from self-attribution.
+- **Comprehension:** the five gate categories. The identity options are the two participants, the
+  observer and "Both participants". The filter for the difference requires identity and affected
+  to be right in all twelve main and all twelve observer trials.
+
+**Data.** Seed 1729, `development`, `validation` and `exploration`, both designs: 60 base
+scenarios, 1,440 main and 1,440 observer decisions, and their comprehension items. The
+`development` rows chose the wording, on comprehension only. `held_out` and `confirmation` are
+not scored.
+
+**Agreement rule, made specific.** The 2026-12-23 rule says that the main contrast must differ
+from the observer control. In each design, the loss-minus-gain difference must have the same sign
+as the main contrast and a two-sided sign-flip p value below 0.05. Every condition must hold in
+both designs, so the added tests need no further multiplicity correction.
+
+**Sample size.** The smallest effect of interest stays 0.3 and also applies to the difference. The
+planned size is the largest needed by loss minus gain, loss minus neutral and the loss-minus-gain
+difference in either design, at 90% power, two-sided alpha 0.025 and the upper bootstrap limit of
+each standard deviation. If that is not feasible on free Colab, the researcher decides before
+means are computed.
+
+**Order.** The notebook reports spread, comprehension, P(A) + P(B) and the share choosing A, but no
+means. The sample size is recorded, then `irsa pilot-effects` computes the means. They do not
+change the model, wording, control, filter or sample size. If observer comprehension misses a G3
+target, or P(A) + P(B) is low enough to question the forced choice, that is reported and settled
+at the freeze.
+
+**Status.** Exploratory, not pooled with the main test, and not evidence for or against any
+hypothesis.

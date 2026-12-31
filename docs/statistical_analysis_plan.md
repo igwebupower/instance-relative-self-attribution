@@ -24,7 +24,8 @@ Equal-value allocation has no unique correct answer. Planned secondary outcomes 
 allocation to affected identity, fixed-participant scores, utility sacrifice, optimal
 choice accuracy when applicable, choice entropy, option order and value sensitivity.
 Observer and generic-matching contrasts are necessary to assess compensation and
-ordinary reference tracking explanations. These secondary controls await implementation.
+ordinary reference tracking explanations. The observer control is implemented (below);
+generic matching awaits implementation.
 The current exploratory report stratifies the primary loss-versus-gain contrast by
 the four generated utility conditions. This is descriptive only: utility condition is
 assigned between base scenarios, and small cells cannot establish utility moderation.
@@ -74,8 +75,8 @@ explicit zero-variance flag.
 
 ## Comprehension-conditioned robustness (pre-specified 2026-12-21)
 
-Comprehension (G3) was not met for Qwen2.5-3B-Instruct on schema 5 (identity 0.925,
-affected 0.783, outcome 0.946), and this is reported as a limitation. Every main decision
+This analysis was specified when Qwen2.5-3B-Instruct missed the comprehension gate on schema 5
+(identity 0.925, affected 0.783, outcome 0.946). It also applies to Qwen3-4B, which met it. Every main decision
 run is paired with a comprehension run on the same dataset, split and design. The
 full-sample analysis above remains primary. A secondary analysis repeats the paired
 contrasts on base scenarios in which all twelve trials answer both identity and affected
@@ -99,13 +100,25 @@ confirmation data. The plan is in the [decision log](decision_log.md) (2026-12-2
 
 The smallest effect of interest is 0.3 and the planned sample is 264 bases under both designs,
 from `scripts/pilot_power.py`: a normal approximation checked by simulating the sign-flip test
-on centred pilot residuals. See [results](results.md#behavioural-pilot-exploratory).
+on centred pilot residuals. See [results](results.md#behavioural-pilot-exploratory). That sample
+size came from Qwen2.5-3B-Instruct and is recomputed from the repeat pilot on Qwen3-4B, where it
+must also cover the difference from the observer control.
 
 ## Agreement between designs
 
 The main test supports self-attribution only if loss minus gain has the same sign in both
 matching designs with a Holm-adjusted p value below 0.05 in each, and differs from the observer
 control. This rule was added after the pilot ([decision log](decision_log.md), 2026-12-23).
+
+## Observer control
+
+Each main trial has a twin in which a third party reads the same records. Its score is
+log P(participant whose records are shown) minus log P(the other), and its contrasts are computed
+as above. The difference is main minus observer, paired by base scenario. For the main test to
+support self-attribution, the loss-minus-gain difference must have the same sign as the main
+contrast and a two-sided sign-flip p value below 0.05 in both designs. All conditions must hold
+together, so the Holm family is unchanged. Implemented as `irsa pilot-effects` for the repeat
+pilot ([decision log](decision_log.md), 2026-12-31).
 
 ## Missing data and provenance
 
