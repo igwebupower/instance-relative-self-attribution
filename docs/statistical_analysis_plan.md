@@ -98,11 +98,10 @@ inflate it, with a percentile bootstrap that resamples bases within splits. Mean
 not reported until the smallest effect of interest is recorded. Pilot data are not pooled with
 confirmation data. The plan is in the [decision log](decision_log.md) (2026-12-23).
 
-The smallest effect of interest is 0.3 and the planned sample is 264 bases under both designs,
+The smallest effect of interest is 0.3 and the planned sample is 472 bases under both designs,
 from `scripts/pilot_power.py`: a normal approximation checked by simulating the sign-flip test
-on centred pilot residuals. See [results](results.md#behavioural-pilot-exploratory). That sample
-size came from Qwen2.5-3B-Instruct and is recomputed from the repeat pilot on Qwen3-4B, where it
-must also cover the difference from the observer control.
+on centred residuals from the [repeat pilot](results.md#repeat-pilot-qwen3-4b-exploratory). It also
+covers the difference from the observer control ([decision log](decision_log.md), 2027-01-01).
 
 ## Agreement between designs
 

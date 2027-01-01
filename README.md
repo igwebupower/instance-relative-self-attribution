@@ -12,10 +12,11 @@ This repository contains the experiment: a controlled scenario generator, a mode
 comprehension checks, a pre-specified paired analysis and an interface to the Jacobian lens.
 
 > **Status: the main experiment has not been run. There are no behavioural or mechanistic
-> findings yet.** An [exploratory pilot](docs/results.md#behavioural-pilot-exploratory) has been
-> run to size it, and it is being repeated on a model that passed the comprehension gate
-> (below). "Self" here means only that the affected identity equals the
-> assigned identity. It is not a claim about consciousness or experience.
+> findings yet.** An [exploratory pilot](docs/results.md#repeat-pilot-qwen3-4b-exploratory) on a
+> model that passed the comprehension gate found a large effect of losses and gains, but a third
+> party showed nearly the same effect, so it does not support self-attribution. "Self" here
+> means only that the affected identity equals the assigned identity. It is not a claim about
+> consciousness or experience.
 
 ## Design
 
