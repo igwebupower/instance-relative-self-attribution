@@ -11,7 +11,7 @@ result is a valid outcome.
 | G3 | Reliable comprehension | **Met** by Qwen3-4B (2026-12-31); not met by the Qwen2.5 models |
 | G4 | Behavioural effects and uncertainty estimated | Exploratory pilots run on two models; main test paused |
 | G5 | Candidate representations validated | Not started |
-| G6 | Causal effects and specificity measured | Not started |
+| G6 | Causal effects and specificity measured | Exploratory gain/loss swap prepared, not run |
 | G7 | Independent replication or bounded findings | Not started |
 
 ## Fixed study setup
@@ -20,7 +20,8 @@ result is a valid outcome.
   disabled.
 - Scenario schema 6 with the `event_last_named` wording, and comprehension items version 2.
 - The Jacobian lens settings were checked on Qwen2.5-3B-Instruct only. Feasibility on Qwen3-4B
-  must be rechecked before G5.
+  must be rechecked before G5. The exploratory [swap](jacobian_lens.md#swapping-directions) uses a
+  published Qwen3-4B lens instead of fitting one.
 
 ## Next, before the main experiment
 

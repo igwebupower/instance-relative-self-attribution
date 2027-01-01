@@ -57,14 +57,39 @@ uv run --project $JLENS python scripts/jlens_bridge.py apply \
 | `affected_identity` | Last token of the identity after "belonging to " |
 | `decision` | Last prompt token, whose next-token distribution scores the options |
 
+## Swapping directions
+
+`irsa lens-swap` changes activations during the credit decision and leaves the prompt as it is. It
+runs in this project's own environment, because it needs only the fitted matrices. The reference
+repository describes swaps but has no code for them, so this is our implementation.
+
+For a loss word and a gain word, the lens vectors are their rows of `W_U J_l`. With `V` holding both
+and `c = pinv(V) h`, the paper's swap is `h + V(swap(c) − c)`. This moves `h` along one direction,
+the difference of the two vectors.
+
+Two choices are ours:
+
+- **Held, not repeated.** Swapping again at the next layer would read the swapped coordinates and
+  swap them back. Each layer therefore takes `c` from the unchanged run and holds the component
+  along the direction at the swapped value. At a single layer this is the published formula, which
+  a test checks.
+- **Same-size controls.** Random and unrelated-word directions receive the same displacement at
+  every layer and token.
+
+[`colab_lens_swap.ipynb`](../notebooks/colab_lens_swap.ipynb) runs it on a free Colab T4 with a
+published Qwen3-4B lens. The plan and decision rule are in the [decision log](decision_log.md)
+(2027-01-01). **It has not been run.**
+
 ## Limits
 
 - Lenses marked `pipeline_check` test plumbing only and must not support findings. No
-  research lens has been fitted.
+  research lens has been fitted here; the swap uses a published one.
 - At about 124 s per prompt on a T4, 100 prompts would take about 3.4 hours if cost scales
   linearly. The paper uses 1,000 sequences; the lens README describes about 100 as usable.
 - Lenses are fitted on raw web text and applied to chat-formatted prompts. Whether they
   transfer is untested.
 - The WikiText corpus revision is not pinned. The bridge records a hash of the texts used.
 - The bridge refuses non-finite Jacobians and logits.
-- Readouts are descriptive. Causal claims need the interventions in the [roadmap](roadmap.md).
+- Readouts are descriptive. Causal claims need interventions such as the swap above.
+- The lens has one direction per token, so multi-token names such as participant identities cannot
+  be swapped this way.
