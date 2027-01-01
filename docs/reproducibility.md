@@ -49,6 +49,7 @@ repository, check the dataset checksums and offer the outputs as a download.
 | `colab_wording_check.ipynb` | Chooses and confirms a schema 6 wording on comprehension | [Open in Colab](https://colab.research.google.com/github/igwebupower/instance-relative-self-attribution/blob/main/notebooks/colab_wording_check.ipynb) |
 | `colab_model_check.ipynb` | Comprehension gate for Qwen3-4B | [Open in Colab](https://colab.research.google.com/github/igwebupower/instance-relative-self-attribution/blob/main/notebooks/colab_model_check.ipynb) |
 | `colab_repeat_pilot.ipynb` | Exploratory pilot on Qwen3-4B with the observer control | [Open in Colab](https://colab.research.google.com/github/igwebupower/instance-relative-self-attribution/blob/main/notebooks/colab_repeat_pilot.ipynb) |
+| `colab_lens_swap.ipynb` | Exploratory swap of gain and loss directions in Qwen3-4B | [Open in Colab](https://colab.research.google.com/github/igwebupower/instance-relative-self-attribution/blob/main/notebooks/colab_lens_swap.ipynb) |
 | `colab_gpu_checks.ipynb` | Lens and scoring pipeline check, Qwen2.5-1.5B-Instruct | [Open in Colab](https://colab.research.google.com/github/igwebupower/instance-relative-self-attribution/blob/main/notebooks/colab_gpu_checks.ipynb) |
 | `colab_lens_3b_check.ipynb` | Lens feasibility, Qwen2.5-3B-Instruct | [Open in Colab](https://colab.research.google.com/github/igwebupower/instance-relative-self-attribution/blob/main/notebooks/colab_lens_3b_check.ipynb) |
 

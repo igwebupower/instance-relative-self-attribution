@@ -132,6 +132,21 @@ def main() -> None:
     lens.add_argument("--design", choices=("matched_initial", "matched_final"), required=True)
     lens.add_argument("--output", type=Path, required=True, help="Directory to create")
     add_model_arguments(lens)
+    swap = commands.add_parser(
+        "lens-swap", help="Swap Jacobian-lens directions during decisions (exploratory)"
+    )
+    swap.add_argument("--dataset", type=Path, required=True)
+    swap.add_argument("--model", required=True)
+    swap.add_argument("--lens", type=Path, required=True, help="Finished lens .pt file")
+    swap.add_argument("--lens-sha256", required=True)
+    swap.add_argument("--run-dir", type=Path, required=True, help="Continues a run found here")
+    swap.add_argument("--batch-size", type=int, default=12)
+    add_model_arguments(swap)
+    swap_summary = commands.add_parser(
+        "lens-swap-summary", help="Effects of a finished lens-swap run against its controls"
+    )
+    swap_summary.add_argument("--dataset", type=Path, required=True)
+    swap_summary.add_argument("--run-dir", type=Path, required=True)
     commands.add_parser("environment", aliases=["doctor"])
     args = parser.parse_args()
     try:
@@ -292,6 +307,39 @@ def main() -> None:
             )
             write_json(args.output / "manifest.json", manifest)
             result = manifest
+        elif args.command == "lens-swap":
+            from irsa.lens_swap import SwapRunner, load_lens, run_swap
+
+            rows = read_dataset(args.dataset)
+            lens = load_lens(args.lens, args.lens_sha256)
+            adapter = model_adapter(args, parser)
+            result = run_swap(
+                rows,
+                SwapRunner(
+                    adapter.model,
+                    adapter.tokenizer,
+                    lens,
+                    system_prompt=args.system_prompt,
+                    answer_prefix=args.answer_prefix,
+                    batch_size=args.batch_size,
+                ),
+                args.run_dir,
+                {
+                    **adapter.metadata(),
+                    "lens_sha256": lens["sha256"],
+                    "lens_prompts": lens["n_prompts"],
+                    "batch_size": args.batch_size,
+                },
+            )
+        elif args.command == "lens-swap-summary":
+            from irsa.lens_swap import read_records, summarise_swap
+
+            rows = read_dataset(args.dataset)
+            manifest = json.loads((args.run_dir / "manifest.json").read_text(encoding="utf-8"))
+            if manifest["dataset_hash"] != digest(rows):
+                raise ValueError("The run was scored on a different dataset")
+            result = summarise_swap(rows, read_records(args.run_dir / "records.jsonl"))
+            write_json(args.run_dir / "summary.json", result)
         elif args.command == "report":
             result = render_report(args.run_dir)
         else:
