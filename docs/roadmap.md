@@ -9,7 +9,7 @@ result is a valid outcome.
 | G1 | Memory isolation and deletion verified | Met |
 | G2 | Balance and leakage tests pass | Met for the implemented factors; memory order and wrapper templates are pending |
 | G3 | Reliable comprehension | **Met** by Qwen3-4B (2026-12-31); not met by the Qwen2.5 models |
-| G4 | Behavioural effects and uncertainty estimated | Exploratory pilots run on both models; main test not started |
+| G4 | Behavioural effects and uncertainty estimated | Exploratory pilots run on two models; main test paused |
 | G5 | Candidate representations validated | Not started |
 | G6 | Causal effects and specificity measured | Not started |
 | G7 | Independent replication or bounded findings | Not started |
@@ -23,6 +23,9 @@ result is a valid outcome.
   must be rechecked before G5.
 
 ## Next, before the main experiment
+
+**Paused on 2027-01-01** after the repeat pilot ([decision log](decision_log.md)). These steps apply
+if the main test is taken up again.
 
 The [model check](results.md#model-check-qwen3-4b) met the comprehension gate. The smallest effect
 of interest stays 0.3 and the planned sample is 472 bases. The

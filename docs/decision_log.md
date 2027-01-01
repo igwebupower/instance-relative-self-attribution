@@ -560,3 +560,10 @@ loss-minus-gain contrast is large and negative in both designs, but its differen
 is −0.24 (p = 0.10) in `matched_final` and +0.69 (p = 0.006) in `matched_initial`
 ([results](results.md#repeat-pilot-qwen3-4b-exploratory)). The result is exploratory. It changes
 nothing in the model, wording, control, filter or sample size.
+
+## 2027-01-01 — Stop after the pilot
+
+The researcher chose to write up the repeat pilot as an exploratory result and not to run the main
+test now. The protocol is not frozen, no private seed has been generated, and the `held_out` and
+`confirmation` rows have not been scored. The main test can still be run later; the low P(A) + P(B)
+would have to be settled first.
