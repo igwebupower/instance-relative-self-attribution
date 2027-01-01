@@ -9,12 +9,15 @@ h + V(swap(c) - c), which equals h - (c_gain - c_loss)(v_gain - v_loss). It ther
 along one direction. Repeating it at the next layer would read the swapped coordinates and swap
 them back, so each layer here takes c from the clean run and holds the component along that
 direction at its clean value plus the displacement. At a single layer this is the published
-formula. Controls receive the same displacement along another direction.
+formula. Controls receive the same displacement along another direction. A reference run copies
+the whole activations of the opposite trial into the event sentence, which shows how much of the
+real difference passes through those tokens in these layers.
 """
 
 from __future__ import annotations
 
 import hashlib
+import itertools
 import json
 import math
 import statistics
@@ -30,6 +33,7 @@ from irsa.runs import write_json
 from irsa.statistics import OptionScores, bootstrap_mean, holm_adjust, sign_flip_test
 
 SWAP_VERSION = 1
+SCOPES = ("sentence", "onward")  # the event sentence; or from the event verb to the last token
 PAIRS = ("event", "gain_loss")  # the verbs in the prompt; the words " lost" and " gained"
 UNRELATED = ((" Monday", " Friday"), (" red", " blue"))
 RANDOM_SEEDS = (0, 1)
@@ -45,20 +49,24 @@ DIRECTIONS = (
     *(f"unrelated{i}" for i in range(len(UNRELATED))),
 )
 KINDS = ("swap", "random", "unrelated")
+PATCH = "sentence/patch"
+NO_CHANGE = ("onward", "event", "swap", 0.0)
+Condition = tuple[str, str, str, float]
 
 
 def band_layers(n_layers: int) -> list[int]:
     return [i for i in range(n_layers - 1) if BAND[0] <= i / (n_layers - 1) <= BAND[1]]
 
 
-def condition_name(pair: str, direction: str, strength: float) -> str:
-    return f"{pair}/{direction}/{strength:g}"
+def condition_name(scope: str, pair: str, direction: str, strength: float) -> str:
+    return f"{scope}/{pair}/{direction}/{strength:g}"
 
 
-def conditions() -> list[tuple[str, str, float]]:
-    """Every intervention: a no-change run, then each pair, direction and strength."""
-    return [("event", "swap", 0.0)] + [
-        (pair, direction, strength)
+def conditions() -> list[Condition]:
+    """Every lens intervention: a no-change run, then each scope, pair, direction and strength."""
+    return [NO_CHANGE] + [
+        (scope, pair, direction, strength)
+        for scope in SCOPES
         for pair in PAIRS
         for direction in DIRECTIONS
         for strength in STRENGTHS
@@ -202,7 +210,7 @@ class SwapRunner:
     def _forward(
         self,
         ids: list[int],
-        batch: list[tuple[str, str, float]],
+        batch: list[Condition],
         wording: int,
         positions: dict[str, int],
     ) -> tuple[Any, dict[int, Any]]:
@@ -210,8 +218,11 @@ class SwapRunner:
         torch = self.torch
         geometry = self.geometry(wording)
         start = positions["event"]  # tokens before the event cannot hold it
-        pair_index = torch.tensor([PAIRS.index(p) for p, _, _ in batch], device=self.device)
-        strength = torch.tensor([s for _, _, s in batch], device=self.device)
+        pair_index = torch.tensor([PAIRS.index(p) for _, p, _, _ in batch], device=self.device)
+        strength = torch.tensor([s for *_, s in batch], device=self.device)
+        offsets = torch.arange(len(ids) - start, device=self.device)
+        last = {"sentence": positions["event_end"] - start, "onward": len(ids)}
+        mask = torch.stack([offsets <= last[scope] for scope, *_ in batch]).float()
         kept: dict[int, Any] = {}
 
         def hook(layer: int) -> Any:
@@ -222,22 +233,27 @@ class SwapRunner:
                     span = hidden[:, start:].float()
                     clean, changed = span[0], span[1:]
                     units = torch.stack(
-                        [parts["units"][(PAIRS.index(p), name)] for p, name, _ in batch]
+                        [parts["units"][(PAIRS.index(p), name)] for _, p, name, _ in batch]
                     )
                     gap = (clean @ parts["readers"].T * parts["lengths"])[:, pair_index].T
                     target = (clean @ units.T).T - strength[:, None] * gap
                     current = torch.einsum("rtd,rd->rt", changed, units)
-                    changed = changed + (target - current)[..., None] * units[:, None]
+                    changed = changed + ((target - current) * mask)[..., None] * units[:, None]
                     hidden[1:, start:] = changed.to(hidden.dtype)
                 if layer in self.J:
                     kept[layer] = hidden[:, [positions[p] for p in POSITIONS]].float().clone()
 
             return edit
 
+        return self._run([ids] * (len(batch) + 1), hook), kept
+
+    def _run(self, rows: list[list[int]], hook: Any) -> Any:
+        """Next-token log probabilities of each row, with ``hook(layer)`` on every block."""
+        torch = self.torch
         handles = [b.register_forward_hook(hook(i)) for i, b in enumerate(self.blocks)]
         try:
             with torch.no_grad():
-                inputs = torch.tensor([ids] * (len(batch) + 1), device=self.device)
+                inputs = torch.tensor(rows, device=self.device)
                 hidden = self.model.model(input_ids=inputs, use_cache=False).last_hidden_state
                 logits = self.model.get_output_embeddings()(hidden[:, -1])
                 log_probs = torch.log_softmax(logits.float(), dim=-1)
@@ -246,7 +262,23 @@ class SwapRunner:
                 handle.remove()
         if not bool(log_probs.isfinite().all()):
             raise ValueError("Non-finite scores (possible reduced-precision overflow)")
-        return log_probs, kept
+        return log_probs
+
+    def _patch(self, ids: list[int], donor: list[int], positions: dict[str, int]) -> Any:
+        """Log probs of ``ids`` with the donor's activations in the event sentence."""
+        if len(ids) != len(donor):
+            raise ValueError("Matched prompts must have the same number of tokens")
+        span = slice(positions["event"], positions["event_end"] + 1)
+
+        def hook(layer: int) -> Any:
+            def copy(_module: Any, _inputs: Any, output: Any) -> None:
+                hidden = output if self.torch.is_tensor(output) else output[0]
+                if layer in self.layers:
+                    hidden[1, span] = hidden[0, span]
+
+            return copy
+
+        return self._run([donor, ids], hook)[1]
 
     def lens_logits(self, layer: int, residual: Any) -> Any:
         """Lens readout as in the reference code, including the model's final norm."""
@@ -265,8 +297,11 @@ class SwapRunner:
         positions = locate(row, self.tokenizer, text)
         return ids, [option[0] for option in options], positions, row["truth"]["wording"]
 
-    def score(self, row: dict[str, Any]) -> dict[str, Any]:
-        """Option scores for the clean run and every intervention, and the clean lens readout."""
+    def score(self, row: dict[str, Any], opposite: dict[str, Any]) -> dict[str, Any]:
+        """Option scores for the clean run and every intervention, and the clean lens readout.
+
+        ``opposite`` is the matched trial in which the other outcome happened.
+        """
         ids, options, positions, wording = self._prepare(row)
         scores: dict[str, list[float]] = {}
         readout: dict[str, dict[str, list[float]]] = {}
@@ -280,6 +315,8 @@ class SwapRunner:
                 readout = self._readout(kept, wording)
             for condition, value in zip(batch, values[1:], strict=True):
                 scores[condition_name(*condition)] = value
+        donor = self._prepare(opposite)[0]
+        scores[PATCH] = self._patch(ids, donor, positions)[options].tolist()
         return {
             "trial_id": row["trial_id"],
             "positions": positions,
@@ -303,11 +340,10 @@ class SwapRunner:
     def example(self, row: dict[str, Any], top_k: int = 5) -> dict[str, Any]:
         """Top lens words and next tokens for one trial, before and after the event swap."""
         ids, options, positions, wording = self._prepare(row)
-        log_probs, kept = self._forward(
-            ids, [("event", "swap", PRIMARY_STRENGTH)], wording, positions
-        )
+        batch = [(scope, "event", "swap", PRIMARY_STRENGTH) for scope in SCOPES]
+        log_probs, kept = self._forward(ids, batch, wording, positions)
         result: dict[str, Any] = {"trial_id": row["trial_id"], "prompt": row["visible"]["prompt"]}
-        for index, name in enumerate(("before", "after")):
+        for index, name in enumerate(("unchanged", *SCOPES)):
             lens = {}
             for layer in self.J:
                 top = self.lens_logits(layer, kept[layer][index]).topk(top_k).indices.tolist()
@@ -344,6 +380,11 @@ def select_rows(rows: list[dict[str, Any]], split: str) -> list[dict[str, Any]]:
     return sorted(selected, key=lambda row: row["trial_id"])
 
 
+def match_key(row: dict[str, Any]) -> tuple[str, str, str]:
+    """Shared by a loss trial and its gain trial, whose prompts differ only in the event verb."""
+    return row["base_id"], row["truth"]["current"], row["truth"]["affected"]
+
+
 def read_records(path: Path) -> list[dict[str, Any]]:
     """Saved trials; a last line cut off by a disconnect is dropped and scored again."""
     if not path.exists():
@@ -372,7 +413,7 @@ def run_swap(
         "dataset_hash": digest(rows),
         "layers": runner.layers,
         "lens_layers": list(runner.J),
-        "conditions": [condition_name(*c) for c in conditions()],
+        "conditions": [*(condition_name(*c) for c in conditions()), PATCH],
         "word_tokens": runner.tokens,
         "trials": len(selected),
     }
@@ -392,10 +433,13 @@ def run_swap(
     if not (run_dir / "example.json").exists():
         first_loss = next(r for r in selected if r["truth"]["outcome"] == "loss")
         write_json(run_dir / "example.json", runner.example(first_loss))
+    by_outcome = {(match_key(row), row["truth"]["outcome"]): row for row in selected}
     with records_path.open("a", encoding="utf-8", newline="\n") as stream:
         for index, row in enumerate(selected):
             if row["trial_id"] not in done:
-                stream.write(json.dumps(runner.score(row), sort_keys=True) + "\n")
+                other = "gain" if row["truth"]["outcome"] == "loss" else "loss"
+                record = runner.score(row, by_outcome[(match_key(row), other)])
+                stream.write(json.dumps(record, sort_keys=True) + "\n")
                 stream.flush()
             if (index + 1) % 20 == 0:
                 print(f"{index + 1} of {len(selected)} trials", file=sys.stderr, flush=True)
@@ -427,7 +471,7 @@ def summarise_swap(
     found = {record["trial_id"]: record for record in records}
     if len(found) != len(records) or set(found) != {row["trial_id"] for row in selected}:
         raise ValueError("The records must hold every selected trial exactly once")
-    names = ["clean", *(condition_name(*c) for c in conditions())]
+    names = ["clean", PATCH, *(condition_name(*c) for c in conditions())]
     level: dict[str, dict[str, dict[str, list[float]]]] = {
         name: {outcome: defaultdict(list) for outcome in OUTCOMES} for name in names
     }
@@ -451,51 +495,61 @@ def summarise_swap(
         return {b: ((loss[b] - clean["loss"][b]) + (clean["gain"][b] - gain[b])) / 2 for b in bases}
 
     real_mean = statistics.fmean(real.values())
-    effects: dict[str, Any] = {}
+
+    def describe(values: dict[str, float]) -> dict[str, Any]:
+        mean = statistics.fmean(values.values())
+        return {
+            **_estimate([values[b] for b in bases], seed),
+            "share_of_real_difference": mean / real_mean if real_mean else None,
+            "by_split": {
+                split: statistics.fmean(values[b] for b in bases if splits[b] == split)
+                for split in PILOT_SPLITS
+            },
+        }
+
+    def per_kind(scope: str, pair: str, strength: float) -> dict[str, dict[str, float]]:
+        result = {}
+        for kind in KINDS:
+            members = [d for d in DIRECTIONS if d.startswith(kind)]
+            each = [effect(condition_name(scope, pair, d, strength)) for d in members]
+            result[kind] = {b: statistics.fmean(e[b] for e in each) for b in bases}
+        return result
+
+    effects: dict[str, Any] = {scope: {pair: {} for pair in PAIRS} for scope in SCOPES}
     tests: list[dict[str, Any]] = []
-    for pair in PAIRS:
-        effects[pair] = {}
+    for scope, pair in itertools.product(SCOPES, PAIRS):
         for strength in STRENGTHS:
-            per_kind = {}
-            for kind in KINDS:
-                members = [d for d in DIRECTIONS if d.startswith(kind)]
-                each = [effect(condition_name(pair, d, strength)) for d in members]
-                per_kind[kind] = {b: statistics.fmean(e[b] for e in each) for b in bases}
-            effects[pair][f"{strength:g}"] = {
-                kind: {
-                    **_estimate([values[b] for b in bases], seed),
-                    "share_of_real_difference": statistics.fmean(values.values()) / real_mean
-                    if real_mean
-                    else None,
-                    "by_split": {
-                        split: statistics.fmean(values[b] for b in bases if splits[b] == split)
-                        for split in PILOT_SPLITS
-                    },
-                }
-                for kind, values in per_kind.items()
+            found_kinds = per_kind(scope, pair, strength)
+            effects[scope][pair][f"{strength:g}"] = {
+                kind: describe(values) for kind, values in found_kinds.items()
             }
-            if strength == PRIMARY_STRENGTH:
-                for control in KINDS[1:]:
-                    difference = [per_kind["swap"][b] - per_kind[control][b] for b in bases]
-                    tests.append(
-                        {
-                            "pair": pair,
-                            "control": control,
-                            **_estimate(difference, seed),
-                            "p_sign_flip": sign_flip_test(difference, seed),
-                        }
-                    )
+            if strength != PRIMARY_STRENGTH:
+                continue
+            for control in KINDS[1:]:
+                difference = [found_kinds["swap"][b] - found_kinds[control][b] for b in bases]
+                tests.append(
+                    {
+                        "scope": scope,
+                        "pair": pair,
+                        "control": control,
+                        **_estimate(difference, seed),
+                        "p_sign_flip": sign_flip_test(difference, seed),
+                    }
+                )
     for test, adjusted in zip(tests, holm_adjust([t["p_sign_flip"] for t in tests]), strict=True):
         test["p_holm"] = adjusted
     letter_mass = {name: statistics.fmean(mass[name]) for name in names}
-    supported = {}
-    for pair in PAIRS:
-        primary = condition_name(pair, "swap", PRIMARY_STRENGTH)
-        supported[pair] = (
-            effects[pair][f"{PRIMARY_STRENGTH:g}"]["swap"]["ci_low"] > 0
-            and all(t["mean"] > 0 and t["p_holm"] < 0.05 for t in tests if t["pair"] == pair)
-            and letter_mass[primary] >= letter_mass["clean"] / 2
+
+    def meets_rule(scope: str, pair: str) -> bool:
+        primary = effects[scope][pair][f"{PRIMARY_STRENGTH:g}"]["swap"]
+        own = [t for t in tests if (t["scope"], t["pair"]) == (scope, pair)]
+        name = condition_name(scope, pair, "swap", PRIMARY_STRENGTH)
+        return (
+            primary["ci_low"] > 0
+            and all(t["mean"] > 0 and t["p_holm"] < 0.05 for t in own)
+            and letter_mass[name] >= letter_mass["clean"] / 2
         )
+
     return {
         "swap_version": SWAP_VERSION,
         "status": "exploratory",
@@ -515,15 +569,18 @@ def summarise_swap(
             for name in names
         },
         "effects": effects,
+        "sentence_patch": describe(effect(PATCH)),
         "swap_minus_control": tests,
-        "meets_rule": supported,
+        "meets_rule": {
+            scope: {pair: meets_rule(scope, pair) for pair in PAIRS} for scope in SCOPES
+        },
         "letter_mass": letter_mass,
         "largest_no_change_shift": max(
             abs(a - b)
             for record in records
             for a, b in zip(
                 record["scores"]["clean"],
-                record["scores"][condition_name("event", "swap", 0.0)],
+                record["scores"][condition_name(*NO_CHANGE)],
                 strict=True,
             )
         ),
@@ -540,10 +597,7 @@ def _readout_accuracy(
     """
     matched: dict[tuple[str, str, str], dict[str, Any]] = defaultdict(dict)
     for row in selected:
-        truth = row["truth"]
-        matched[(row["base_id"], truth["current"], truth["affected"])][truth["outcome"]] = found[
-            row["trial_id"]
-        ]["readout"]
+        matched[match_key(row)][row["truth"]["outcome"]] = found[row["trial_id"]]["readout"]
     return {
         pair: {
             name: [

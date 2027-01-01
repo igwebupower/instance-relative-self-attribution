@@ -586,17 +586,33 @@ when the executor was a third party.
   on. Using it replaces a fit of several hours on a T4.
 - **Swap:** the published formula ([method](jacobian_lens.md#swapping-directions)), in layers 14–32,
   which is the paper's band of 38–92% of depth. Strengths are 0.5, 1 and 2; **1 is primary**.
-- **Positions:** from the event verb to the last prompt token. The paper uses every position.
-  Earlier tokens cannot carry the event, and the lens was not fitted on the first 16.
+- **Positions:** two scopes. *Sentence* covers the event verb to the end of its sentence. *Onward*
+  covers the event verb to the last prompt token. The paper uses every position. Earlier tokens
+  cannot carry the event, and the lens was not fitted on the first 16.
 - **Word pairs:** the event verbs in the prompt (removed/added or deleted/created), and lost/gained,
   which do not appear in it.
 - **Controls:** two random directions and two unrelated word pairs (Monday/Friday, red/blue), given
   the same displacement at every layer and token, and a zero-strength run.
+- **Reference:** the opposite trial's whole activations copied into the event sentence, in the same
+  layers. It shows how much of the real difference those tokens carry. If this is near zero, a null
+  result for the sentence swap says nothing about the lens.
 - **Measure:** the change in log P(credit to the affected participant) − log P(credit to the other),
   signed towards the opposite outcome, averaged within each base scenario.
 
-**Rule.** For a word pair, the swap counts as changing the choice if, at strength 1, the 95%
+**Rule.** For a scope and word pair, the swap counts as changing the choice if, at strength 1, the 95%
 bootstrap interval of its effect is above zero, the effect exceeds both the random and the unrelated
-controls (sign-flip, Holm-adjusted over the four comparisons, p < 0.05), and P(A) + P(B) stays at
+controls (sign-flip, Holm-adjusted over the eight comparisons, p < 0.05), and P(A) + P(B) stays at
 least half its unchanged value. Other strengths, the split means and the lens readout are
 descriptive. The layers, strengths and words are not tuned on the results.
+
+**Changed after a software check, before the run.** The first version had the onward scope only. It
+was tried on the CPU on two development prompts, a matched loss and gain. The swap lowered the
+affected participant's credit in both, by 4.7 and 3.5, so it did not act as an exchange, and it cut
+P(A) + P(B) from 0.87 to 0.08 in the loss trial. The lens told the two prompts apart in the event
+sentence but not at the last token. The sentence scope and the copied-activation reference were
+added for that reason, and both scopes are reported.
+
+The final version was then tried on four development loss trials. Copying activations moved the
+choice towards the gain result in all four, by 1.3 to 3.0. The sentence swap at strength 1 moved it
+by at most 0.4, about as much as the controls. Nothing was changed after seeing this. These trials
+are scored again in the run.

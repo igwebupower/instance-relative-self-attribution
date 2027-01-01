@@ -76,9 +76,12 @@ Two choices are ours:
 - **Same-size controls.** Random and unrelated-word directions receive the same displacement at
   every layer and token.
 
+The swap is applied either in the event sentence only or from the event to the last token. As a
+reference, the opposite trial's whole activations are also copied into the event sentence.
+
 [`colab_lens_swap.ipynb`](../notebooks/colab_lens_swap.ipynb) runs it on a free Colab T4 with a
 published Qwen3-4B lens. The plan and decision rule are in the [decision log](decision_log.md)
-(2027-01-01). **It has not been run.**
+(2027-01-01). **The full run has not been done.**
 
 ## Limits
 

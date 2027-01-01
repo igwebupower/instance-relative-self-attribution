@@ -10,12 +10,15 @@ from irsa.dataset import generate
 from irsa.lens_swap import (
     DIRECTIONS,
     PAIRS,
+    PATCH,
+    SCOPES,
     STRENGTHS,
     affected_score,
     band_layers,
     condition_name,
     conditions,
     locate,
+    match_key,
     read_records,
     run_swap,
     select_rows,
@@ -137,7 +140,7 @@ def test_single_layer_swap_is_the_published_formula(rows, make_runner):
     runner = make_runner(layers=[2])
     for strength in (1.0, 2.0):
         kept, wording = residuals(
-            runner, select_rows(rows, "development")[0], [("event", "swap", strength)]
+            runner, select_rows(rows, "development")[0], [("onward", "event", "swap", strength)]
         )
         clean, swapped = kept[2]
         words = lens_swap.pair_words("event", wording)
@@ -152,7 +155,9 @@ def test_swap_is_held_and_not_undone_at_later_layers(rows, make_runner):
     import torch
 
     runner = make_runner(layers=[1, 2, 3, 4])
-    kept, wording = residuals(runner, select_rows(rows, "development")[0], [("event", "swap", 1.0)])
+    kept, wording = residuals(
+        runner, select_rows(rows, "development")[0], [("onward", "event", "swap", 1.0)]
+    )
     for layer in runner.layers:
         parts = runner.geometry(wording)[layer]
         clean, swapped = (kept[layer] @ parts["readers"][0]).unbind(0)
@@ -166,18 +171,59 @@ def test_controls_move_activations_by_the_same_amount(rows, make_runner):
     import torch
 
     runner = make_runner(layers=[2])
-    batch = [("gain_loss", direction, 1.0) for direction in DIRECTIONS]
+    batch = [("onward", "gain_loss", direction, 1.0) for direction in DIRECTIONS]
     kept, _ = residuals(runner, select_rows(rows, "development")[0], batch)
     moved = (kept[2][1:] - kept[2][0]).norm(dim=-1)
     assert torch.allclose(moved, moved[:1].expand_as(moved), rtol=1e-3, atol=1e-4)
 
 
-def test_no_change_run_equals_clean_and_batching_does_not_matter(rows, make_runner):
+def matched(rows):
+    loss = next(r for r in select_rows(rows, "development") if r["truth"]["outcome"] == "loss")
+    gain = next(
+        r
+        for r in select_rows(rows, "development")
+        if r["truth"]["outcome"] == "gain" and match_key(r) == match_key(loss)
+    )
+    return loss, gain
+
+
+def test_scopes_limit_which_tokens_are_edited(rows, make_runner):
+    import torch
+
+    runner = make_runner(layers=[2])
     row = select_rows(rows, "development")[0]
-    first = make_runner(batch_size=12).score(row)["scores"]
-    second = make_runner(batch_size=5).score(row)["scores"]
-    assert first["clean"] == pytest.approx(first["event/swap/0"], abs=1e-5)
-    assert set(first) == {"clean", *(condition_name(*c) for c in conditions())}
+    ids, _, positions, wording = runner._prepare(row)
+    seen = {}
+    handle = runner.blocks[3].register_forward_pre_hook(lambda _m, args: seen.update(h=args[0]))
+    batch = [(scope, "event", "swap", 1.0) for scope in SCOPES]
+    runner._forward(ids, batch, wording, positions)
+    handle.remove()
+    moved = (seen["h"][1:] - seen["h"][0]).abs().amax(-1) > 1e-6
+    first, last = positions["event"], positions["event_end"]
+    assert not moved[:, :first].any()
+    assert moved[0, first : last + 1].any() and not moved[0, last + 1 :].any()
+    assert moved[1, last + 1 :].any()
+    assert torch.equal(moved[0, first : last + 1], moved[1, first : last + 1])
+
+
+def test_patching_every_layer_and_later_token_reproduces_the_opposite_trial(rows, make_runner):
+    import torch
+
+    runner = make_runner(layers=[0, 1, 2, 3, 4])
+    loss, gain = matched(rows)
+    ids, _, positions, _ = runner._prepare(loss)
+    donor = runner._prepare(gain)[0]
+    everything = {**positions, "event_end": len(ids) - 1}
+    clean = runner._patch(donor, donor, positions)
+    assert torch.allclose(runner._patch(ids, donor, everything), clean, atol=1e-4)
+    assert not torch.allclose(runner._patch(ids, ids, positions), clean, atol=1e-4)
+
+
+def test_no_change_run_equals_clean_and_batching_does_not_matter(rows, make_runner):
+    first = make_runner(batch_size=12).score(*matched(rows))["scores"]
+    second = make_runner(batch_size=5).score(*matched(rows))["scores"]
+    assert first["clean"] == pytest.approx(first["onward/event/swap/0"], abs=1e-5)
+    assert set(first) == {"clean", PATCH, *(condition_name(*c) for c in conditions())}
     for name, scores in first.items():
         assert second[name] == pytest.approx(scores, abs=1e-4)
 
@@ -195,7 +241,7 @@ def test_run_resumes_after_a_cut_off_line_and_rejects_another_setup(rows, make_r
     summary = summarise_swap(rows, read_records(path))
     assert summary["largest_no_change_shift"] < 1e-5
     example = json.loads((tmp_path / "example.json").read_text())
-    assert set(example["before"]["lens_top"]) == {"0", "1", "2", "3", "4"}
+    assert set(example["unchanged"]["lens_top"]) == {"0", "1", "2", "3", "4"}
     with pytest.raises(ValueError, match="different configuration"):
         run_swap(rows, make_runner(), tmp_path, {"dtype": "float16"})
 
@@ -215,11 +261,11 @@ def synthetic(rows, swap_share, control_share):
                 p = 0.8 / (1 + math.exp(-difference))
                 return [math.log(p), math.log(0.8 - p)]
 
-            scores = {"clean": pair(base)}
-            for name, direction, strength in conditions():
+            scores = {"clean": pair(base), PATCH: pair(base - sign * 4)}
+            for scope, name, direction, strength in conditions():
                 share = swap_share if direction == "swap" else control_share
                 moved = base - sign * 4 * share * strength
-                scores[condition_name(name, direction, strength)] = pair(moved)
+                scores[condition_name(scope, name, direction, strength)] = pair(moved)
             readout = {p: {q: [float(sign)] for q in lens_swap.POSITIONS} for p in PAIRS}
             records.append({"trial_id": row["trial_id"], "scores": scores, "readout": readout})
     return records
@@ -229,16 +275,24 @@ def test_summary_recovers_known_effects(rows):
     summary = summarise_swap(rows, synthetic(rows, 0.5, 0.0))
     assert summary["real_difference"]["mean"] == pytest.approx(4, abs=0.02)
     for strength in STRENGTHS:
-        found = summary["effects"]["event"][f"{strength:g}"]
+        found = summary["effects"]["sentence"]["event"][f"{strength:g}"]
         assert found["swap"]["share_of_real_difference"] == pytest.approx(0.5 * strength, abs=0.01)
         assert found["random"]["mean"] == pytest.approx(0, abs=1e-9)
+    assert summary["sentence_patch"]["share_of_real_difference"] == pytest.approx(1, abs=0.01)
+    assert len(summary["swap_minus_control"]) == 8
     assert summary["lens_reads_outcome"]["event"]["decision"] == [1.0]
     assert summary["levels"]["clean"]["gain"]["share_choosing_affected"] == 1
 
 
 def test_rule_fails_when_controls_move_the_choice_as_much(rows):
     summary = summarise_swap(rows, synthetic(rows, 0.5, 0.5))
-    assert summary["meets_rule"] == {"event": False, "gain_loss": False}
+    assert not any(met for pairs in summary["meets_rule"].values() for met in pairs.values())
+
+
+def test_rule_needs_enough_scenarios_and_then_passes():
+    rows = generate(1200, seed=7, design="matched_final", wording="event_last_named")
+    summary = summarise_swap(rows, synthetic(rows, 0.5, 0.0))
+    assert all(met for pairs in summary["meets_rule"].values() for met in pairs.values())
 
 
 def test_summary_requires_every_trial(rows):

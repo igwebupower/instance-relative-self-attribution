@@ -1,6 +1,6 @@
 """Chart a lens-swap summary. Needs matplotlib, which this project does not install:
 
-uv run --with matplotlib python scripts/plot_lens_swap.py SUMMARY.json CHART.png
+uv run --with matplotlib python scripts/plot_lens_swap.py SUMMARY.json OUTPUT_DIR
 """
 
 from __future__ import annotations
@@ -21,18 +21,21 @@ KINDS = {
     "random": ("Random direction", "#00b894", "s"),
     "unrelated": ("Unrelated words", "#f2a600", "^"),
 }
+SCOPES = {
+    "sentence": "only in the event sentence",
+    "onward": "from the event to the last token",
+}
 PAIRS = {"event": "the event verb (removed/added)", "gain_loss": "“lost” and “gained”"}
 
 
-def main(source: Path, target: Path) -> None:
-    summary = json.loads(source.read_text(encoding="utf-8"))
+def draw(summary: dict, scope: str, target: Path) -> None:
     plt.rcParams.update({"font.size": 10, "text.color": INK, "axes.labelcolor": MUTED})
     figure, grid = plt.subplots(2, 2, figsize=(10, 8), sharex=True, sharey="col")
     for (pair, words), (left, right) in zip(PAIRS.items(), grid, strict=True):
-        strengths = sorted(summary["effects"][pair], key=float)
+        strengths = sorted(summary["effects"][scope][pair], key=float)
         x = [0.0, *map(float, strengths)]
         for outcome, (label, color, marker) in OUTCOMES.items():
-            names = ["clean", *(f"{pair}/swap/{s}" for s in strengths)]
+            names = ["clean", *(f"{scope}/{pair}/swap/{s}" for s in strengths)]
             y = [summary["levels"][name][outcome]["mean"] for name in names]
             left.plot(x, y, color=color, marker=marker, markersize=8, linewidth=2, label=label)
         left.set_title(f"Swapping {words}", loc="left", fontsize=11)
@@ -41,7 +44,7 @@ def main(source: Path, target: Path) -> None:
         for offset, (kind, (label, color, marker)) in zip(
             (-0.03, 0, 0.03), KINDS.items(), strict=True
         ):
-            found = [summary["effects"][pair][s][kind] for s in strengths]
+            found = [summary["effects"][scope][pair][s][kind] for s in strengths]
             y = [0.0, *(f["mean"] / real for f in found)]
             errors = [
                 [0.0, *((f["mean"] - f["ci_low"]) / real for f in found)],
@@ -60,6 +63,18 @@ def main(source: Path, target: Path) -> None:
             )
         right.axhline(1, color=MUTED, linewidth=1, linestyle="--")
         right.text(0, 0.98, "the real loss–gain difference", color=MUTED, fontsize=9, va="top")
+        if scope == "sentence":
+            patched = summary["sentence_patch"]["mean"] / real
+            right.axhline(patched, color=MUTED, linewidth=1, linestyle=":")
+            right.text(
+                2,
+                patched,
+                "all activations copied",
+                color=MUTED,
+                fontsize=9,
+                va="bottom",
+                ha="right",
+            )
         right.set_title("Shift towards the opposite outcome", loc="left", fontsize=11)
         right.set_ylabel("Share of the real difference")
         for axis in (left, right):
@@ -74,7 +89,7 @@ def main(source: Path, target: Path) -> None:
     for axis in grid[0]:
         axis.legend(frameon=False, loc="upper center", bbox_to_anchor=(0.5, 1.28), ncols=3)
     figure.suptitle(
-        "Swapping gain and loss inside the model (exploratory)", x=0.02, ha="left", fontsize=13
+        f"Swapping gain and loss {SCOPES[scope]} (exploratory)", x=0.02, ha="left", fontsize=13
     )
     figure.text(
         0.02,
@@ -86,6 +101,13 @@ def main(source: Path, target: Path) -> None:
     )
     figure.tight_layout(rect=(0, 0.03, 1, 0.98))
     figure.savefig(target, dpi=200, facecolor="white")
+    plt.close(figure)
+
+
+def main(source: Path, folder: Path) -> None:
+    summary = json.loads(source.read_text(encoding="utf-8"))
+    for scope in SCOPES:
+        draw(summary, scope, folder / f"lens_swap_{scope}.png")
 
 
 if __name__ == "__main__":
