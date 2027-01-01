@@ -552,3 +552,11 @@ apply.
 observer trials, against at least 0.998 in the first pilot. Much of the probability falls on answers
 other than A or B, above all for the observer, so the forced choice is open to question. Observer
 comprehension met the G3 targets when averaged within each split and design.
+
+## 2027-01-01 — Repeat pilot effects computed
+
+Computed after the sample size above was committed (8129c7a). The agreement rule is not met: the main
+loss-minus-gain contrast is large and negative in both designs, but its difference from the observer
+is −0.24 (p = 0.10) in `matched_final` and +0.69 (p = 0.006) in `matched_initial`
+([results](results.md#repeat-pilot-qwen3-4b-exploratory)). The result is exploratory. It changes
+nothing in the model, wording, control, filter or sample size.

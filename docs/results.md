@@ -224,6 +224,51 @@ gate was met in both designs.**
 - **Low letter mass:** the option letters together held 0.02–0.52 of the next-token probability,
   by category. Accuracy uses the most likely letter among those offered.
 
+## Repeat pilot (Qwen3-4B, exploratory)
+
+Run on 2027-01-01 at commit 6c4cd18 on a free Colab T4: 60 base scenarios under both matching
+designs, each scored with a participant as the executor (main) and with a third party reading the
+same records (observer). All 25,320 items were scored with no failures, and both summaries were
+reproduced from the raw responses. The plan, and then the sample size, were
+[recorded](decision_log.md) before any mean was computed. This does not count for or against any
+hypothesis.
+
+**The pilot did not meet the agreement rule.** The main contrast is large and negative in both
+designs, but the observer shows nearly the same contrast.
+
+| Mean (base-bootstrap 95%), all 60 bases | `matched_final` | `matched_initial` |
+|---|---|---|
+| Loss − gain, main | −4.58 (−4.94, −4.22) | −6.38 (−6.88, −5.86) |
+| Loss − gain, observer | −4.34 (−4.76, −3.94) | −7.07 (−7.68, −6.44) |
+| **Loss − gain, main − observer** | **−0.24 (−0.51, 0.04), p = 0.10** | **+0.69 (0.23, 1.15), p = 0.006** |
+| Loss − neutral, main | −3.42 (−3.80, −3.03) | −4.02 (−4.51, −3.54) |
+| Loss − neutral, observer | −3.00 (−3.50, −2.56) | −4.29 (−4.92, −3.73) |
+| Loss − neutral, main − observer | −0.41 (−0.68, −0.13), p = 0.004 | +0.27 (−0.17, 0.73), p = 0.24 |
+
+Natural-log units; p values are two-sided sign-flip, unadjusted. The four main contrasts have
+Holm-adjusted p = 0.0002.
+
+- **What the contrast shows.** The model favours a participant that gained a record over one that
+  lost a record when it assigns the credit. It does so both as a participant and as a third party.
+- **The difference from the observer is inconsistent.** It must be negative and significant in both
+  designs. It is not significant in one and positive in the other. It also changes sign between
+  splits.
+- **Bases that pass the filter** (30 and 24) agree: −0.07 (−0.47, 0.38) and +1.07 (0.31, 1.92).
+
+| | `matched_final` | `matched_initial` |
+|---|---|---|
+| Bases passing the filter: main, observer, both | 48, 39, 30 / 60 | 46, 31, 24 / 60 |
+| Bases also right on outcome, both roles | 24 / 60 | 24 / 60 |
+| SD of the main − observer loss − gain difference (bootstrap 95%) | 0.92 (0.69–1.06) | 1.65 (1.35–1.85) |
+| P(A) + P(B), range over splits, main | 0.52–0.76 | 0.52–0.77 |
+| P(A) + P(B), range over splits, observer | 0.17–0.23 | 0.16–0.22 |
+
+- **Main limitation: low P(A) + P(B).** Much of the probability falls on answers other than A or B,
+  above all for the observer. The scores compare A with B only, so they may not reflect what the
+  model would answer freely, and the two roles differ in this respect.
+- **Observer comprehension** met every G3 target within each split and design (lowest: affected,
+  0.95).
+
 ## Pipeline checks
 
 These show that the tooling works on a free T4. The lenses are too small to support any
