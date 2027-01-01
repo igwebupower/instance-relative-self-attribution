@@ -525,3 +525,30 @@ at the freeze.
 
 **Status.** Exploratory, not pooled with the main test, and not evidence for or against any
 hypothesis.
+
+## 2027-01-01 — Sample size recomputed from the repeat pilot
+
+Recorded before any mean contrast of the repeat pilot is computed. The run finished at commit
+6c4cd18 with 25,320 of 25,320 items scored and no failures; both summaries were reproduced byte for
+byte from the raw responses.
+
+**Planned sample: 472 base scenarios under both matching designs.** It replaces 264. By the
+2026-12-31 rule, it is the largest of these, for an effect of 0.3:
+
+| Bases needed at the upper limit of the SD | `matched_final` | `matched_initial` |
+|---|---|---|
+| Loss minus gain | 248 (SD 1.34) | 448 (SD 1.80) |
+| Loss minus neutral | 308 (SD 1.49) | 430 (SD 1.77) |
+| Loss minus gain, main minus observer | 156 (SD 1.06) | **472 (SD 1.85)** |
+
+Simulated power is 0.89–0.90 in every cell. Power is per contrast; requiring all conditions in both
+designs makes the power of the joint decision lower.
+
+**Feasibility.** At the pilot's speed, scoring the same items takes about 11.5 hours on a T4. That is
+feasible on free Colab over several resumed sessions, so the rule's infeasibility clause does not
+apply.
+
+**To settle at the freeze.** P(A) + P(B) was low: 0.52–0.77 in the main trials and 0.16–0.23 in the
+observer trials, against at least 0.998 in the first pilot. Much of the probability falls on answers
+other than A or B, above all for the observer, so the forced choice is open to question. Observer
+comprehension met the G3 targets when averaged within each split and design.
